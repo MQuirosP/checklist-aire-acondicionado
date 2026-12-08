@@ -349,9 +349,11 @@ function logoutUser() {
 
   updateNavigationUI();
   switchView('view-login');
+  setupPinKeypad();
+  setupInitialForm();
+  setupBiometrics();
   fetchUsersData().then(users => {
     populateUserSelect(users);
-    setupPinKeypad();
   });
 }
 
@@ -406,6 +408,7 @@ async function initAuthSystem() {
         try { localStorage.setItem('session_user', JSON.stringify(currentUser)); } catch (e) {}
         updateNavigationUI();
         switchView('view-dashboard');
+        setupBiometrics();
         fetchUsersData();
         if (typeof fetchClients === 'function') fetchClients(false);
         if (typeof fetchEquipmentTypes === 'function') fetchEquipmentTypes(false);
