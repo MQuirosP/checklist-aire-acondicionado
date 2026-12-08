@@ -853,8 +853,12 @@ function setupBiometrics() {
     if (secMenu) secMenu.classList.add('hidden');
 
     if (!currentUser) return;
+    if (window.location.protocol === 'file:' || !window.isSecureContext) {
+      showAlertModal('Windows Hello / Huella requiere abrir la aplicación desde https:// o http://localhost (los navegadores bloquean WebAuthn en archivos locales file://).', 'Contexto no compatible', '!');
+      return;
+    }
     if (!window.PublicKeyCredential) {
-      showAlertModal('La autenticación biométrica no está disponible en este navegador o requiere conexión HTTPS.', 'Biometría No Disponible', '⚠️');
+      showAlertModal('La autenticación biométrica no está disponible en este navegador o requiere conexión HTTPS.', 'Biometría No Disponible', '!');
       return;
     }
 
@@ -863,10 +867,15 @@ function setupBiometrics() {
       window.crypto.getRandomValues(challenge);
       const userIdBytes = new TextEncoder().encode(currentUser.id || 'usr');
 
+      const rpObj = { name: "Tecnicheck Pro" };
+      if (window.location.hostname) {
+        rpObj.id = window.location.hostname;
+      }
+
       const credential = await navigator.credentials.create({
         publicKey: {
           challenge: challenge,
-          rp: { name: "Tecnicheck Pro" },
+          rp: rpObj,
           user: {
             id: userIdBytes,
             name: currentUser.nombre || 'Usuario',
@@ -878,8 +887,7 @@ function setupBiometrics() {
           authenticatorSelection: {
             authenticatorAttachment: "platform",
             userVerification: "preferred",
-            residentKey: "required",
-            requireResidentKey: true
+            residentKey: "preferred"
           }
         }
       });
@@ -898,11 +906,12 @@ function setupBiometrics() {
           });
         } catch (e) {}
 
-        showAlertModal('✅ ¡Huella / Face ID / Windows Hello vinculada exitosamente a este dispositivo! En tus próximas visitas podrás ingresar con 1 toque.', 'Biometría Vinculada', '👆');
+        showAlertModal('Windows Hello / Huella vinculada exitosamente a este dispositivo.', 'Biometría Vinculada', 'i');
       }
     } catch (err) {
       console.warn('Error registrando biometría:', err);
-      showAlertModal('La vinculación biométrica fue cancelada, rechazada por el sistema o requiere activar Windows Hello / Huella dactilar en este equipo.', 'Vinculación Biométrica', 'ℹ️');
+      const detail = err && err.name ? ` (${err.name})` : '';
+      showAlertModal(`La vinculación biométrica fue cancelada o rechazada por el navegador${detail}.`, 'Vinculación Biométrica', 'i');
     }
   };
 
