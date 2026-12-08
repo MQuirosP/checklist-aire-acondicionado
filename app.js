@@ -569,10 +569,10 @@ function updatePinDisplay() {
   if (!display) return;
   if (!enteredPin) {
     display.textContent = '••••';
-    display.className = 'text-3xl font-mono tracking-widest font-bold h-8 flex items-center justify-center text-slate-500';
+    display.className = 'text-2xl font-mono tracking-[0.5em] font-semibold h-7 flex items-center justify-center text-slate-400';
   } else {
     display.textContent = '•'.repeat(enteredPin.length);
-    display.className = 'text-3xl font-mono tracking-widest font-bold h-8 flex items-center justify-center text-blue-400';
+    display.className = 'text-2xl font-mono tracking-[0.5em] font-semibold h-7 flex items-center justify-center text-[#0B57D0]';
   }
 }
 
