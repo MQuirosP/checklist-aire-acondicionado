@@ -170,6 +170,50 @@ function doPost(e) {
       return jsonOut_({ result: 'error', error: 'Usuario no encontrado.' });
     }
 
+    // 0.0.1 LOGIN BIOMÉTRICO CON TOKEN DE DISPOSITIVO (OPCIÓN B)
+    if (data.action === 'biometric_login') {
+      var bioUserId = String(data.userId || data.id || '').trim();
+      var devToken = String(data.deviceToken || '').trim();
+      if (!bioUserId || !devToken) {
+        return jsonOut_({ result: 'error', error: 'Credencial de dispositivo requerida.' });
+      }
+      var props = PropertiesService.getScriptProperties();
+      var rawDev = props.getProperty('bio_dev_' + devToken);
+      if (!rawDev) {
+        return jsonOut_({ result: 'error', error: 'Dispositivo no vinculado o sesión biométrica expirada. Ingresa con tu PIN.' });
+      }
+      var devObj = null;
+      try { devObj = JSON.parse(rawDev); } catch (e) {}
+      var nowMs = new Date().getTime();
+      if (!devObj || devObj.userId !== bioUserId || !devObj.exp || devObj.exp < nowMs) {
+        props.deleteProperty('bio_dev_' + devToken);
+        return jsonOut_({ result: 'error', error: 'Token biométrico expirado. Ingresa con tu PIN.' });
+      }
+      var revokedAt = parseInt(props.getProperty('bio_revoked_at_' + bioUserId) || '0', 10);
+      if (revokedAt && devObj.iat && devObj.iat < revokedAt) {
+        props.deleteProperty('bio_dev_' + devToken);
+        return jsonOut_({ result: 'error', error: 'Tu acceso biométrico fue revocado tras un cambio de PIN o estado. Ingresa con tu PIN.' });
+      }
+
+      var userSheet = ss.getSheetByName('Usuarios');
+      if (!userSheet) return jsonOut_({ result: 'error', error: 'Usuario no encontrado.' });
+      var rows = userSheet.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        var rId = String(rows[i][0] || '').trim();
+        var rName = String(rows[i][1] || '').trim();
+        var rEstado = String(rows[i][5] || 'Activo').trim();
+        if (rId === bioUserId || rName === bioUserId) {
+          if (rEstado === 'Inactivo') {
+            return jsonOut_({ result: 'error', error: 'Este usuario está inactivo.' });
+          }
+          var userObj = { id: rId || rName, nombre: rName, rol: String(rows[i][3] || 'Técnico').trim() };
+          var newToken = createSession_(userObj);
+          return jsonOut_({ result: 'success', token: newToken, user: userObj });
+        }
+      }
+      return jsonOut_({ result: 'error', error: 'Usuario no encontrado.' });
+    }
+
     // 0.1 LOGOUT
     if (data.action === 'logout') {
       if (reqToken) {
@@ -438,6 +482,9 @@ function doPost(e) {
           if (rowId === data.id || rowName === data.id || rowName === data.nombre) {
             var newStatus = data.estado || (rows[i][5] === "Inactivo" ? "Activo" : "Inactivo");
             userSheet.getRange(i + 1, 6).setValue(newStatus);
+            if (newStatus === "Inactivo") {
+              PropertiesService.getScriptProperties().setProperty('bio_revoked_at_' + rowId, String(new Date().getTime()));
+            }
 
             var tecSheet = ss.getSheetByName('Técnicos');
             if (tecSheet) {
@@ -469,7 +516,15 @@ function doPost(e) {
           var rowName = (rows[i][1] || "").toString().trim();
           if (rowId === auth.session.userId || rowName === auth.session.nombre) {
             userSheet.getRange(i + 1, 5).setValue(data.biometria || "");
-            return jsonOut_({ "result": "success", "id": rowId });
+            var nowMs = new Date().getTime();
+            var deviceToken = 'DEV-' + Utilities.getUuid();
+            PropertiesService.getScriptProperties().setProperty('bio_dev_' + deviceToken, JSON.stringify({
+              userId: rowId,
+              credId: String(data.biometria || ""),
+              iat: nowMs,
+              exp: nowMs + (30 * 24 * 60 * 60 * 1000)
+            }));
+            return jsonOut_({ "result": "success", "id": rowId, "deviceToken": deviceToken });
           }
         }
       }
@@ -497,6 +552,7 @@ function doPost(e) {
               return jsonOut_({ "result": "error", "error": "El PIN actual es incorrecto." });
             }
             userSheet.getRange(i + 1, 3).setNumberFormat("@").setValue(hashPin_(newPin));
+            PropertiesService.getScriptProperties().setProperty('bio_revoked_at_' + rowId, String(new Date().getTime()));
             return jsonOut_({ "result": "success", "id": rowId, "updated": true });
           }
         }

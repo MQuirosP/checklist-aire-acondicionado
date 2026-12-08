@@ -523,19 +523,14 @@ function populateUserSelect(users) {
 }
 
 async function checkAutoBiometrics(userId) {
-  // Opción A: la biometría solo desbloquea una sesión vigente en este dispositivo
-  const activeToken = getSessionToken();
-  if (!activeToken || !window.PublicKeyCredential || !userId) return;
-  const userBioKey = `bio_credential_${userId}`;
-  const storedCredIdBase64 = localStorage.getItem(userBioKey);
-  if (!storedCredIdBase64) return;
+  // Opción B: la biometría usa un token de dispositivo emitido por el servidor tras el primer PIN
+  if (!window.PublicKeyCredential || !window.isSecureContext || !userId) return;
+  const storedCredIdBase64 = localStorage.getItem(`bio_credential_${userId}`);
+  const storedDeviceToken = localStorage.getItem(`bio_device_token_${userId}`);
+  if (!storedCredIdBase64 || !storedDeviceToken) return;
 
   setTimeout(async () => {
     try {
-      const verifyRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=verify_session&token=${encodeURIComponent(activeToken)}&_t=${Date.now()}`, { cache: 'no-store' });
-      const verifyData = await verifyRes.json();
-      if (!verifyData || !verifyData.valid || !verifyData.user || verifyData.user.id !== userId) return;
-
       const challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);
       const credential = await navigator.credentials.get({
@@ -551,10 +546,17 @@ async function checkAutoBiometrics(userId) {
       });
 
       if (credential) {
-        loginUser(verifyData.user, activeToken);
+        const res = await apiPost({
+          action: 'biometric_login',
+          userId: userId,
+          deviceToken: storedDeviceToken
+        });
+        if (res && res.result === 'success' && res.token && res.user) {
+          loginUser(res.user, res.token);
+        }
       }
     } catch (err) {
-      console.log('Desbloqueo biométrico no completado, usando PIN.');
+      console.log('Autenticación biométrica automática no completada, usando PIN.');
     }
   }, 400);
 }
@@ -797,29 +799,15 @@ function setupBiometrics() {
         return;
       }
 
-      const activeToken = getSessionToken();
-      const userBioKey = `bio_credential_${userId}`;
-      const storedCredIdBase64 = localStorage.getItem(userBioKey);
+      const storedCredIdBase64 = localStorage.getItem(`bio_credential_${userId}`);
+      const storedDeviceToken = localStorage.getItem(`bio_device_token_${userId}`);
 
-      if (!storedCredIdBase64) {
+      if (!storedCredIdBase64 || !storedDeviceToken) {
         alert('Tu biometría aún no está vinculada en este dispositivo.\n\nIngresa con tu PIN de 4 dígitos y usa "Vincular Biometría" en el menú de Seguridad.');
         return;
       }
 
-      if (!activeToken) {
-        alert('Para usar biometría, inicia sesión primero con tu PIN de 4 dígitos. La biometría desbloquea sesiones vigentes en este dispositivo.');
-        return;
-      }
-
       try {
-        const verifyRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=verify_session&token=${encodeURIComponent(activeToken)}&_t=${Date.now()}`, { cache: 'no-store' });
-        const verifyData = await verifyRes.json();
-        if (!verifyData || !verifyData.valid || !verifyData.user || verifyData.user.id !== userId) {
-          setSessionToken('');
-          alert('Tu sesión anterior expiró o pertenece a otro usuario. Ingresa con tu PIN de 4 dígitos.');
-          return;
-        }
-
         const challenge = new Uint8Array(32);
         window.crypto.getRandomValues(challenge);
         const rawIdBuffer = base64UrlToArrayBuffer(storedCredIdBase64);
@@ -834,7 +822,17 @@ function setupBiometrics() {
         });
 
         if (credential) {
-          loginUser(verifyData.user, activeToken);
+          const res = await apiPost({
+            action: 'biometric_login',
+            userId: userId,
+            deviceToken: storedDeviceToken
+          });
+          if (res && res.result === 'success' && res.token && res.user) {
+            loginUser(res.user, res.token);
+          } else {
+            localStorage.removeItem(`bio_device_token_${userId}`);
+            alert((res && res.error) || 'Tu vínculo biométrico expiró. Ingresa con tu PIN de 4 dígitos.');
+          }
         }
       } catch (err) {
         console.warn('Biometría cancelada o no verificada:', err);
@@ -897,16 +895,17 @@ function setupBiometrics() {
         const userBioKey = `bio_credential_${currentUser.id}`;
         localStorage.setItem(userBioKey, rawIdBase64);
 
-        try {
-          await fetch(GOOGLE_SCRIPT_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ action: 'register_biometric', token: getSessionToken(), id: currentUser.id, biometria: rawIdBase64 })
-          });
-        } catch (e) {}
-
-        showAlertModal('Windows Hello / Huella vinculada exitosamente a este dispositivo.', 'Biometría Vinculada', 'i');
+        const res = await apiPost({
+          action: 'register_biometric',
+          id: currentUser.id,
+          biometria: rawIdBase64
+        });
+        if (res && res.result === 'success' && res.deviceToken) {
+          localStorage.setItem(`bio_device_token_${currentUser.id}`, res.deviceToken);
+          showAlertModal('Biometría vinculada exitosamente a este dispositivo. Ya puedes ingresar con tu huella o Windows Hello incluso después de cerrar sesión.', 'Biometría Vinculada', 'i');
+        } else {
+          showAlertModal((res && res.error) || 'Se registró la huella local, pero no se pudo obtener el token de dispositivo desde el servidor.', 'Aviso de Vinculación', '!');
+        }
       }
     } catch (err) {
       console.warn('Error registrando biometría:', err);
