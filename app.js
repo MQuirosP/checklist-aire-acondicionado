@@ -188,7 +188,7 @@ function updateNavigationUI() {
     const uName = currentUser.nombre || currentUser.Nombre || currentUser['Nombre Usuario'] || currentUser.id || 'Usuario';
     const isAdmin = isUserAdmin(currentUser);
 
-    if (welcomeName) welcomeName.textContent = `¡Bienvenido, ${uName}! 👋`;
+    if (welcomeName) welcomeName.textContent = uName;
     if (welcomeRolePill) welcomeRolePill.textContent = isAdmin ? 'Administrador' : 'Técnico';
 
     if (isAdmin) {
@@ -229,25 +229,34 @@ function updateNavigationUI() {
   }
 }
 
-async function generateSessionTokenFromServer(userId) {
-  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PEGA_AQUI_TU_URL')) return null;
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isValidSignatureDataUrl(url) {
+  if (!url || typeof url !== 'string') return false;
+  return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url.trim());
+}
+
+async function apiPost(payload) {
+  const bodyObj = Object.assign({}, payload, { token: getSessionToken() });
+  const res = await fetch(GOOGLE_SCRIPT_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(bodyObj)
+  });
+  const text = await res.text();
   try {
-    const res = await fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
-      mode: 'no-cors',
-      headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({
-        action: 'generate_token',
-        userId: userId
-      })
-    });
-    const newToken = `ST-${userId}-${Date.now()}`;
-    try { localStorage.setItem('session_token', newToken); } catch (e) {}
-    return newToken;
+    return JSON.parse(text);
   } catch (e) {
-    console.warn('Error generando token:', e);
+    return { result: 'error', error: 'Respuesta inválida del servidor.' };
   }
-  return null;
 }
 
 function getSessionToken() {
@@ -258,7 +267,17 @@ function getSessionToken() {
   }
 }
 
-function loginUser(user) {
+function setSessionToken(token) {
+  try {
+    if (token) {
+      localStorage.setItem('session_token', token);
+    } else {
+      localStorage.removeItem('session_token');
+    }
+  } catch (e) {}
+}
+
+function loginUser(user, serverToken) {
   if (user && (!user.id || user.id === user.nombre) && Array.isArray(usersDataCache) && usersDataCache.length > 0) {
     const matched = usersDataCache.find(u => matchTechnicianName(u['Nombre Usuario'] || u.nombre, user.nombre));
     if (matched && (matched.ID || matched.id)) {
@@ -266,17 +285,20 @@ function loginUser(user) {
     }
   }
 
-  currentUser = user;
+  currentUser = {
+    id: user.id,
+    nombre: user.nombre,
+    rol: user.rol
+  };
+  if (serverToken) {
+    setSessionToken(serverToken);
+  }
   try {
-    localStorage.setItem('session_user', JSON.stringify(user));
-    if (user && user.id) {
-      localStorage.setItem('last_login_user_id', user.id);
+    localStorage.setItem('session_user', JSON.stringify(currentUser));
+    if (currentUser && currentUser.id) {
+      localStorage.setItem('last_login_user_id', currentUser.id);
     }
   } catch (e) {}
-
-  if (user && user.id) {
-    generateSessionTokenFromServer(user.id);
-  }
 
   updateNavigationUI();
   if (typeof updateClientsUI === 'function') updateClientsUI();
@@ -290,6 +312,15 @@ function loginUser(user) {
 }
 
 function logoutUser() {
+  const token = getSessionToken();
+  if (token && GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('PEGA_AQUI_TU_URL')) {
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ action: 'logout', token: token })
+    }).catch(() => {});
+  }
+
   currentUser = null;
   enteredPin = '';
   isValidatingPin = false;
@@ -342,11 +373,17 @@ async function fetchUsersData() {
     let data = [];
     try { data = JSON.parse(text); } catch (e) {}
     if (Array.isArray(data) && data.length > 0) {
-      usersDataCache = data;
+      usersDataCache = data.map(u => ({
+        ID: u.ID || u.id || '',
+        'Nombre Usuario': u['Nombre Usuario'] || u.nombre || '',
+        Rol: u.Rol || u.rol || 'Técnico',
+        Estado: u.Estado || 'Activo',
+        hasBiometria: Boolean(u.hasBiometria)
+      }));
       try {
-        localStorage.setItem('app_users_custom_v1', JSON.stringify(data));
+        localStorage.setItem('app_users_custom_v1', JSON.stringify(usersDataCache));
       } catch (e) {}
-      return data;
+      return usersDataCache;
     }
   } catch (err) {
     console.error('Error cargando usuarios:', err);
@@ -355,30 +392,31 @@ async function fetchUsersData() {
 }
 
 async function initAuthSystem() {
-  const storedSession = localStorage.getItem('session_user');
-  if (storedSession) {
+  const storedToken = getSessionToken();
+  if (storedToken && GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes('PEGA_AQUI_TU_URL')) {
     try {
-      const parsed = JSON.parse(storedSession);
-      if (parsed && parsed.nombre) {
-        currentUser = parsed;
+      const res = await fetch(`${GOOGLE_SCRIPT_URL}?action=verify_session&token=${encodeURIComponent(storedToken)}&_t=${Date.now()}`, { cache: 'no-store' });
+      const data = await res.json();
+      if (data && data.valid && data.user && data.user.nombre) {
+        currentUser = {
+          id: data.user.id,
+          nombre: data.user.nombre,
+          rol: data.user.rol
+        };
+        try { localStorage.setItem('session_user', JSON.stringify(currentUser)); } catch (e) {}
         updateNavigationUI();
         switchView('view-dashboard');
-        fetchUsersData().then(users => {
-          if (currentUser && (!currentUser.id || currentUser.id === currentUser.nombre) && Array.isArray(users)) {
-            const found = users.find(u => matchTechnicianName(u['Nombre Usuario'] || u.nombre, currentUser.nombre));
-            if (found && (found.ID || found.id)) {
-              currentUser.id = found.ID || found.id;
-              try { localStorage.setItem('session_user', JSON.stringify(currentUser)); } catch (e) {}
-              if (typeof updateClientsUI === 'function') updateClientsUI();
-              if (typeof updateEquipmentTypesUI === 'function') updateEquipmentTypesUI();
-            }
-          }
-        });
+        fetchUsersData();
         if (typeof fetchClients === 'function') fetchClients(false);
         if (typeof fetchEquipmentTypes === 'function') fetchEquipmentTypes(false);
         return;
+      } else {
+        setSessionToken('');
+        try { localStorage.removeItem('session_user'); } catch (e) {}
       }
-    } catch (e) {}
+    } catch (e) {
+      console.warn('No se pudo verificar la sesión con el servidor:', e);
+    }
   }
 
   // Si no hay sesión válida activa, forzar pantalla de login y ocultar nav UI
@@ -415,8 +453,8 @@ async function initAuthSystem() {
     if (roleDisplay) roleDisplay.value = 'Técnico (Estándar)';
     if (formSetup) formSetup.classList.add('hidden');
     if (pinContainer) pinContainer.classList.remove('hidden');
-    if (loginTitle) loginTitle.textContent = 'Acceso al Sistema';
-    if (loginSubtitle) loginSubtitle.textContent = 'Ingresa tu PIN de 4 dígitos para continuar';
+    if (loginTitle) loginTitle.textContent = 'Acceso de Técnico';
+    if (loginSubtitle) loginSubtitle.textContent = 'Selecciona tu usuario e ingresa el PIN de 4 dígitos';
     populateUserSelect(users);
   }
 
@@ -438,16 +476,13 @@ function populateUserSelect(users) {
     if (u.Estado !== 'Inactivo') {
       const uName = u['Nombre Usuario'] || u['Nombre'] || u['Nombre del Técnico'] || u['Usuario'] || u.nombre || u.ID || 'Usuario';
       const uRole = u.Rol || u['Rol'] || 'Técnico';
-      const uPin = String(u.PIN || u['PIN'] || '1234').trim().padStart(4, '0');
       const uId = u.ID || u['ID'] || uName;
 
       const opt = document.createElement('option');
       opt.value = uId;
       opt.textContent = `${uName} (${uRole})`;
-      opt.dataset.pin = uPin;
       opt.dataset.name = uName;
       opt.dataset.role = uRole;
-      opt.dataset.bio = u.Biometria_CredID || '';
       select.appendChild(opt);
     }
   });
@@ -488,16 +523,19 @@ function populateUserSelect(users) {
 }
 
 async function checkAutoBiometrics(userId) {
-  if (!window.PublicKeyCredential || !userId) return;
+  // Opción A: la biometría solo desbloquea una sesión vigente en este dispositivo
+  const activeToken = getSessionToken();
+  if (!activeToken || !window.PublicKeyCredential || !userId) return;
   const userBioKey = `bio_credential_${userId}`;
-  const select = document.getElementById('login-user-select');
-  const opt = select ? Array.from(select.options).find(o => o.value === userId) : null;
-  const storedCredIdBase64 = localStorage.getItem(userBioKey) || (opt ? opt.dataset.bio : '');
-
+  const storedCredIdBase64 = localStorage.getItem(userBioKey);
   if (!storedCredIdBase64) return;
 
   setTimeout(async () => {
     try {
+      const verifyRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=verify_session&token=${encodeURIComponent(activeToken)}&_t=${Date.now()}`, { cache: 'no-store' });
+      const verifyData = await verifyRes.json();
+      if (!verifyData || !verifyData.valid || !verifyData.user || verifyData.user.id !== userId) return;
+
       const challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);
       const credential = await navigator.credentials.get({
@@ -512,18 +550,11 @@ async function checkAutoBiometrics(userId) {
         }
       });
 
-      if (credential && select) {
-        const currentSelectedOpt = select.options[select.selectedIndex];
-        if (currentSelectedOpt && currentSelectedOpt.value === userId) {
-          loginUser({
-            id: userId,
-            nombre: currentSelectedOpt.dataset.name,
-            rol: currentSelectedOpt.dataset.role
-          });
-        }
+      if (credential) {
+        loginUser(verifyData.user, activeToken);
       }
     } catch (err) {
-      console.log('Autenticación biométrica automática no completada, usando PIN.');
+      console.log('Desbloqueo biométrico no completado, usando PIN.');
     }
   }, 400);
 }
@@ -582,7 +613,7 @@ function setupPinKeypad() {
   isPinKeypadInitialized = true;
 }
 
-function validateEnteredPin() {
+async function validateEnteredPin() {
   if (isValidatingPin) return;
   isValidatingPin = true;
 
@@ -595,31 +626,47 @@ function validateEnteredPin() {
     return;
   }
 
-  const opt = select.options[select.selectedIndex];
-  const expectedPin = String(opt.dataset.pin || '1234').trim().padStart(4, '0');
+  const display = document.getElementById('pin-display');
+  if (display) {
+    display.textContent = 'VERIFICANDO...';
+    display.className = 'text-sm font-mono font-semibold h-8 flex items-center justify-center text-[#0B57D0]';
+  }
 
-  if (enteredPin === expectedPin) {
-    const user = {
-      id: select.value,
-      nombre: opt.dataset.name,
-      rol: opt.dataset.role
-    };
-    enteredPin = '';
-    updatePinDisplay();
-    isValidatingPin = false;
-    loginUser(user);
-  } else {
-    const display = document.getElementById('pin-display');
-    if (display) {
-      display.textContent = 'INCORRECTO';
-      display.className = 'text-xl font-bold h-8 flex items-center justify-center text-rose-500 animate-bounce';
-    }
-    setTimeout(() => {
+  try {
+    const res = await apiPost({
+      action: 'login',
+      userId: select.value,
+      pin: enteredPin
+    });
+
+    if (res && res.result === 'success' && res.token && res.user) {
       enteredPin = '';
       updatePinDisplay();
       isValidatingPin = false;
-    }, 1000);
+      loginUser(res.user, res.token);
+      return;
+    }
+
+    if (display) {
+      display.textContent = (res && res.error && res.error.includes('minutos')) ? 'BLOQUEADO 5m' : 'INCORRECTO';
+      display.className = 'text-base font-mono font-bold h-8 flex items-center justify-center text-rose-600';
+    }
+    if (res && res.error && res.error !== 'PIN incorrecto.') {
+      console.warn('Login response:', res);
+      showAlertModal(res.error, 'Aviso de acceso', '!');
+    }
+  } catch (err) {
+    if (display) {
+      display.textContent = 'ERROR RED';
+      display.className = 'text-base font-mono font-bold h-8 flex items-center justify-center text-rose-600';
+    }
   }
+
+  setTimeout(() => {
+    enteredPin = '';
+    updatePinDisplay();
+    isValidatingPin = false;
+  }, 1100);
 }
 
 function setupInitialForm() {
@@ -662,10 +709,10 @@ function setupInitialForm() {
     e.preventDefault();
     const name = document.getElementById('setup-name').value.trim();
     const pin = document.getElementById('setup-pin').value.trim();
-    const role = document.getElementById('setup-role') ? document.getElementById('setup-role').value : 'Administrador';
+    const role = document.getElementById('setup-role') ? document.getElementById('setup-role').value : 'Técnico';
 
-    if (!name || pin.length !== 4) {
-      alert('Por favor ingresa tu nombre y un PIN de 4 dígitos.');
+    if (!name || !/^\d{4}$/.test(pin)) {
+      alert('Por favor ingresa tu nombre y un PIN numérico de 4 dígitos.');
       return;
     }
 
@@ -681,18 +728,27 @@ function setupInitialForm() {
     };
 
     try {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify(payload)
-      });
-    } catch (err) {}
-
-    form.reset();
-    const newUser = { id: userId, nombre: name, rol: role };
-    usersDataCache.push({ ID: userId, 'Nombre Usuario': name, PIN: pin, Rol: role, Estado: 'Activo' });
-    loginUser(newUser);
+      const res = await apiPost(payload);
+      if (res && res.result === 'success') {
+        const assignedRole = res.rol || role;
+        form.reset();
+        const newUser = { id: res.id || userId, nombre: name, rol: assignedRole };
+        usersDataCache.push({ ID: newUser.id, 'Nombre Usuario': name, Rol: assignedRole, Estado: 'Activo', hasBiometria: false });
+        if (res.token) {
+          loginUser(newUser, res.token);
+        } else {
+          // Si ya existía sesión o requiere login explícito, hacer login real
+          const loginRes = await apiPost({ action: 'login', userId: newUser.id, pin: pin });
+          if (loginRes && loginRes.token) {
+            loginUser(loginRes.user || newUser, loginRes.token);
+          }
+        }
+      } else {
+        alert((res && res.error) || 'No se pudo crear el usuario.');
+      }
+    } catch (err) {
+      alert('Error de conexión al registrar usuario.');
+    }
   });
 }
 
@@ -732,55 +788,57 @@ function setupBiometrics() {
       const opt = userSelect ? userSelect.options[userSelect.selectedIndex] : null;
 
       if (!userId || !opt) {
-        alert('Por favor selecciona un usuario primero para autenticar con Huella / Face ID.');
+        alert('Por favor selecciona un usuario primero para desbloquear con biometría.');
         return;
       }
-
-      const userBioKey = `bio_credential_${userId}`;
-      const storedCredIdBase64 = localStorage.getItem(userBioKey) || opt.dataset.bio;
 
       if (!window.PublicKeyCredential) {
         alert('La autenticación biométrica (Huella/Face ID) no está disponible en este navegador o requiere conexión segura HTTPS.');
         return;
       }
 
+      const activeToken = getSessionToken();
+      const userBioKey = `bio_credential_${userId}`;
+      const storedCredIdBase64 = localStorage.getItem(userBioKey);
+
       if (!storedCredIdBase64) {
-        alert('👆 Tu Huella / Face ID aún no está vinculada a este dispositivo.\n\nIngresa primero con tu PIN de 4 dígitos y toca "👆 Vincular Biometría" en el menú para activarla.');
+        alert('Tu biometría aún no está vinculada en este dispositivo.\n\nIngresa con tu PIN de 4 dígitos y usa "Vincular Biometría" en el menú de Seguridad.');
         return;
       }
 
-      // Ejecutar verificación biométrica real con WebAuthn API nativa del sistema/dispositivo
+      if (!activeToken) {
+        alert('Para usar biometría, inicia sesión primero con tu PIN de 4 dígitos. La biometría desbloquea sesiones vigentes en este dispositivo.');
+        return;
+      }
+
       try {
-        const challenge = new Uint8Array(32);
-        window.crypto.getRandomValues(challenge);
-
-        const getPublicKeyOptions = {
-          challenge: challenge,
-          timeout: 60000,
-          userVerification: 'preferred'
-        };
-
-        if (storedCredIdBase64 && storedCredIdBase64.length > 5) {
-          try {
-            const rawIdBuffer = base64UrlToArrayBuffer(storedCredIdBase64);
-            getPublicKeyOptions.allowCredentials = [{
-              type: 'public-key',
-              id: rawIdBuffer
-            }];
-          } catch (e) {
-            console.warn('Error convirtiendo credencial local:', e);
-          }
+        const verifyRes = await fetch(`${GOOGLE_SCRIPT_URL}?action=verify_session&token=${encodeURIComponent(activeToken)}&_t=${Date.now()}`, { cache: 'no-store' });
+        const verifyData = await verifyRes.json();
+        if (!verifyData || !verifyData.valid || !verifyData.user || verifyData.user.id !== userId) {
+          setSessionToken('');
+          alert('Tu sesión anterior expiró o pertenece a otro usuario. Ingresa con tu PIN de 4 dígitos.');
+          return;
         }
 
-        const credential = await navigator.credentials.get({ publicKey: getPublicKeyOptions });
+        const challenge = new Uint8Array(32);
+        window.crypto.getRandomValues(challenge);
+        const rawIdBuffer = base64UrlToArrayBuffer(storedCredIdBase64);
+
+        const credential = await navigator.credentials.get({
+          publicKey: {
+            challenge: challenge,
+            allowCredentials: [{ type: 'public-key', id: rawIdBuffer }],
+            timeout: 60000,
+            userVerification: 'preferred'
+          }
+        });
 
         if (credential) {
-          const user = { id: userId, nombre: opt.dataset.name, rol: opt.dataset.role };
-          loginUser(user);
+          loginUser(verifyData.user, activeToken);
         }
       } catch (err) {
         console.warn('Biometría cancelada o no verificada:', err);
-        alert('⚠️ No se pudo verificar la huella en este dispositivo.\n\nSi vinculaste la biometría desde otro dispositivo (ej. laptop), ingresa aquí con tu PIN de 4 dígitos y toca "👆 Vincular Biometría" en el menú para registrar el sensor de este teléfono.');
+        alert('No se pudo verificar la huella en este dispositivo. Ingresa con tu PIN de 4 dígitos.');
       }
     });
   }
@@ -836,7 +894,7 @@ function setupBiometrics() {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ action: 'register_biometric', id: currentUser.id, biometria: rawIdBase64 })
+            body: JSON.stringify({ action: 'register_biometric', token: getSessionToken(), id: currentUser.id, biometria: rawIdBase64 })
           });
         } catch (e) {}
 
@@ -976,7 +1034,8 @@ function initUserManagement() {
         nombre: name,
         pin: pin,
         rol: role,
-        estado: 'Activo'
+        estado: 'Activo',
+        token: getSessionToken()
       };
 
       try {
@@ -984,7 +1043,7 @@ function initUserManagement() {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
       } catch (err) {}
 
@@ -1009,7 +1068,7 @@ window.startEditUser = function(id, nombre, pin, rol) {
   if (inputName) inputName.value = nombre;
   if (inputPin) inputPin.value = pin;
   if (selectRole) selectRole.value = rol || 'Técnico';
-  if (submitBtn) submitBtn.textContent = '✏️ Actualizar Usuario';
+  if (submitBtn) submitBtn.textContent = 'Actualizar usuario';
 
   const form = document.getElementById('form-user');
   if (form) form.scrollIntoView({ behavior: 'smooth' });
@@ -1023,59 +1082,66 @@ function renderUsersTable() {
   tbody.innerHTML = '';
   usersDataCache.forEach((u, index) => {
     const uId = String(u.ID || u.id || '');
-    const uName = u['Nombre Usuario'] || u['Nombre'] || u['Nombre del Técnico'] || u['Usuario'] || u.nombre || u.ID || 'Usuario';
-    const uPin = String(u.PIN || u.pin || '1234');
+    const uName = String(u['Nombre Usuario'] || u['Nombre'] || u['Nombre del Técnico'] || u['Usuario'] || u.nombre || u.ID || 'Usuario');
     const uRol = String(u.Rol || u.rol || 'Técnico');
-    const isPinVisible = visibleUserPins.has(index);
-    const pinDisplayStr = isPinVisible ? uPin : '••••';
+    const uEstado = String(u.Estado || 'Activo');
+    const safeName = escapeHtml(uName);
+    const safeRol = escapeHtml(uRol);
+    const safeEstado = escapeHtml(uEstado);
 
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
     tr.innerHTML = `
       <!-- Desktop Cells -->
-      <td class="hidden sm:table-cell py-2 px-3 font-semibold text-slate-800">${uName}</td>
-      <td class="hidden sm:table-cell py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${uRol === 'Administrador' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${uRol}</span></td>
-      <td class="hidden sm:table-cell py-2 px-3 font-mono">
-        <span class="inline-flex items-center gap-1.5 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
-          <span>${pinDisplayStr}</span>
-          <button type="button" class="btn-toggle-pin text-xs hover:scale-110 transition p-0.5 cursor-pointer" data-index="${index}" title="${isPinVisible ? 'Ocultar PIN' : 'Ver PIN'}">${isPinVisible ? '🙈' : '👁️'}</button>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-medium text-slate-900">${safeName}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-medium ${uRol === 'Administrador' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${safeRol}</span></td>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-mono">
+        <span class="inline-flex items-center gap-1.5 bg-slate-50 px-2 py-0.5 rounded border border-slate-200 text-slate-500">
+          <span>•••• (Cifrado)</span>
         </span>
       </td>
-      <td class="hidden sm:table-cell py-2 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${u.Estado === 'Inactivo' ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">${u.Estado || 'Activo'}</span></td>
-      <td class="hidden sm:table-cell py-2 px-3 text-center space-x-1">
-        <button type="button" onclick="startEditUser('${uId.replace(/'/g, "\\'")}', '${uName.replace(/'/g, "\\'")}', '${uPin.replace(/'/g, "\\'")}', '${uRol.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded font-semibold text-[10px] transition">✏️ Editar</button>
-        <button type="button" class="btn-toggle-user px-2 py-1 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded font-medium text-[10px]" data-index="${index}">${u.Estado === 'Inactivo' ? 'Activar' : 'Desactivar'}</button>
+      <td class="hidden sm:table-cell py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-medium ${uEstado === 'Inactivo' ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'}">${safeEstado}</span></td>
+      <td class="hidden sm:table-cell py-2.5 px-3 text-center space-x-1">
+        <button type="button" class="btn-edit-user-row px-2.5 py-1 bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 rounded font-medium text-[11px] transition" data-index="${index}">Editar</button>
+        <button type="button" class="btn-toggle-user px-2.5 py-1 bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 rounded font-medium text-[11px]" data-index="${index}">${uEstado === 'Inactivo' ? 'Activar' : 'Desactivar'}</button>
       </td>
 
       <!-- Mobile Card Row -->
       <td colspan="5" class="sm:hidden p-3">
         <details class="group">
-          <summary class="flex items-center justify-between font-bold text-slate-800 cursor-pointer list-none select-none">
-            <div class="flex items-center gap-1.5 text-xs">
-              <span>👤 ${uName}</span>
-              <span class="px-1.5 py-0.5 rounded text-[9.5px] font-bold ${uRol === 'Administrador' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${uRol}</span>
+          <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none select-none">
+            <div class="flex items-center gap-2 text-xs">
+              <span>${safeName}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-medium ${uRol === 'Administrador' ? 'bg-amber-50 text-amber-800 border border-amber-200' : 'bg-slate-100 text-slate-700 border border-slate-200'}">${safeRol}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-xs font-semibold ${u.Estado === 'Inactivo' ? 'text-rose-600' : 'text-emerald-600'}">${u.Estado || 'Activo'}</span>
-              <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+              <span class="text-xs font-medium ${uEstado === 'Inactivo' ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform text-[10px]">▼</span>
             </div>
           </summary>
           <div class="mt-2.5 pt-2 border-t border-slate-100 text-xs space-y-2 text-slate-600">
-            <p><strong>PIN Actual:</strong> 
-              <span class="font-mono bg-slate-100 px-2 py-0.5 rounded border border-slate-200 inline-flex items-center gap-1.5">
-                <span>${pinDisplayStr}</span>
-                <button type="button" class="btn-toggle-pin text-xs hover:scale-110 transition p-0.5 cursor-pointer" data-index="${index}" title="${isPinVisible ? 'Ocultar PIN' : 'Ver PIN'}">${isPinVisible ? '🙈' : '👁️'}</button>
-              </span>
-            </p>
+            <p><strong>PIN:</strong> <span class="font-mono text-slate-500">•••• (Cifrado en servidor)</span></p>
             <div class="pt-1 flex items-center justify-end gap-2">
-              <button type="button" onclick="startEditUser('${uId.replace(/'/g, "\\'")}', '${uName.replace(/'/g, "\\'")}', '${uPin.replace(/'/g, "\\'")}', '${uRol.replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 rounded font-semibold text-xs transition">✏️ Editar</button>
-              <button type="button" class="btn-toggle-user px-3 py-1.5 bg-slate-100 text-slate-700 hover:bg-slate-200 rounded font-semibold text-xs transition" data-index="${index}">${u.Estado === 'Inactivo' ? '🔄 Activar Usuario' : '🚫 Desactivar Usuario'}</button>
+              <button type="button" class="btn-edit-user-row px-3 py-1.5 bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 rounded font-medium text-xs transition" data-index="${index}">Editar</button>
+              <button type="button" class="btn-toggle-user px-3 py-1.5 bg-white text-slate-700 hover:bg-slate-100 border border-slate-300 rounded font-medium text-xs transition" data-index="${index}">${uEstado === 'Inactivo' ? 'Activar usuario' : 'Desactivar usuario'}</button>
             </div>
           </div>
         </details>
       </td>
     `;
     tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.btn-edit-user-row').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = parseInt(btn.getAttribute('data-index'), 10);
+      const u = usersDataCache[idx];
+      if (!u) return;
+      const uId = String(u.ID || u.id || '');
+      const uName = String(u['Nombre Usuario'] || u['Nombre'] || u.nombre || '');
+      const uRol = String(u.Rol || u.rol || 'Técnico');
+      window.startEditUser(uId, uName, '', uRol);
+    });
   });
 
   tbody.querySelectorAll('.btn-toggle-pin').forEach(btn => {
@@ -1106,13 +1172,13 @@ function renderUsersTable() {
         acceptText: isInactive ? 'Sí, activar' : 'Sí, desactivar',
         btnClass: isInactive ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700',
         onAccept: async () => {
-          const payload = { action: 'toggle_user', id: targetUser.ID || targetUser['Nombre Usuario'] };
+          const payload = { action: 'toggle_user', token: getSessionToken(), id: targetUser.ID || targetUser['Nombre Usuario'] };
           try {
             await fetch(GOOGLE_SCRIPT_URL, {
               method: 'POST',
               mode: 'no-cors',
               headers: { 'Content-Type': 'text/plain' },
-              body: JSON.stringify(payload)
+              body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
             });
           } catch (err) {}
           await fetchUsersData();
@@ -1630,6 +1696,7 @@ function initFormSubmission() {
             mode: 'no-cors',
             body: JSON.stringify({
               action: 'add_equipo',
+              token: getSessionToken(),
               nombre: payload.subtipoEquipo,
               descripcion: 'Categoría registrada desde Orden ' + (payload.ot || ''),
               creadorId: currentUser ? (currentUser.id || '') : '',
@@ -1648,6 +1715,11 @@ function initFormSubmission() {
     modalError.classList.add('hidden');
 
     try {
+      payload.token = getSessionToken();
+      payload.sessionToken = getSessionToken();
+      const hiddenTokenInput = document.getElementById('form-session-token');
+      if (hiddenTokenInput) hiddenTokenInput.value = getSessionToken();
+
       // 1. Enviar payload como JSON via fetch (evita truncamiento de firmas base64 de 50KB)
       await fetch(GOOGLE_SCRIPT_URL, {
         method: 'POST',
@@ -1756,7 +1828,7 @@ async function fetchHistoryData(silent = false) {
 
   try {
     // Parametro de fecha unico para ignorar cualquier cache del navegador/servidor
-    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + '_t=' + Date.now();
+    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'token=' + encodeURIComponent(getSessionToken()) + '&_t=' + Date.now();
     const res = await fetch(fetchUrl, { cache: 'no-store' });
     const text = await res.text();
     let data;
@@ -1937,7 +2009,7 @@ function renderHistoryTable(query) {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">No hay coincidencias con la búsqueda "${query}".</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="8" class="py-6 text-center text-slate-400">No hay coincidencias con la búsqueda "${escapeHtml(query)}".</td></tr>`;
     return;
   }
 
@@ -1945,45 +2017,51 @@ function renderHistoryTable(query) {
     const tr = document.createElement('tr');
     tr.className = 'hover:bg-slate-50 transition border-b border-slate-100';
 
-    const fechaFormatted = formatLocalDate(item['Fecha Inspección'] || item['Fecha / Hora Registro']);
+    const fechaFormatted = escapeHtml(formatLocalDate(item['Fecha Inspección'] || item['Fecha / Hora Registro']));
     const isRowInstalacion = (item['Tipo de Mantenimiento'] || '').toString().trim() === 'Instalación';
     const rowBadgeHTML = isRowInstalacion ? '<span class="px-1.5 py-0.2 rounded text-[9px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold ml-1">Instalación</span>' : '';
+    const safeOt = escapeHtml(item['N° Orden / OT'] || '--');
+    const safeCliente = escapeHtml(item['Cliente / Ubicación'] || '--');
+    const safeTecnico = escapeHtml(item['Técnico Responsable'] || '--');
+    const safeEquipo = escapeHtml(`${item['Tipo de Unidad'] || ''} ${item['Marca / Modelo'] || ''}`.trim());
+    const safeRef = escapeHtml(item['Refrigerante'] || '--');
+    const safeDelta = item['Med: Delta T (°C)'] ? escapeHtml(item['Med: Delta T (°C)']) + ' °C' : '--';
 
     tr.innerHTML = `
       <!-- Desktop Cells -->
-      <td class="hidden sm:table-cell py-2.5 px-3 font-medium text-slate-700 whitespace-nowrap">${fechaFormatted}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 font-bold text-blue-600 whitespace-nowrap">${item['N° Orden / OT'] || '--'}${rowBadgeHTML}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-800">${item['Cliente / Ubicación'] || '--'}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-600">${item['Técnico Responsable'] || '--'}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-600">${item['Tipo de Unidad'] || ''} ${item['Marca / Modelo'] || ''}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-600">${item['Refrigerante'] || '--'}</td>
-      <td class="hidden sm:table-cell py-2.5 px-3 font-semibold text-emerald-600 whitespace-nowrap">${item['Med: Delta T (°C)'] ? item['Med: Delta T (°C)'] + ' °C' : '--'}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-mono font-medium text-slate-700 whitespace-nowrap">${fechaFormatted}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-mono font-semibold text-[#0B57D0] whitespace-nowrap">${safeOt}${rowBadgeHTML}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-900 font-medium">${safeCliente}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-600">${safeTecnico}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 text-slate-600">${safeEquipo}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-mono text-slate-600">${safeRef}</td>
+      <td class="hidden sm:table-cell py-2.5 px-3 font-mono font-semibold text-[#0D7A5F] whitespace-nowrap">${safeDelta}</td>
       <td class="hidden sm:table-cell py-2.5 px-3 text-center whitespace-nowrap">
-        <button type="button" class="btn-view-detail-row px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 rounded font-medium text-[11px] transition inline-flex items-center gap-1 shadow-sm" data-index="${index}">
-          👁️ Ver / Editar
+        <button type="button" class="btn-view-detail-row px-2.5 py-1 bg-white hover:bg-blue-50 text-[#0B57D0] border border-slate-300 rounded font-medium text-[11px] transition inline-flex items-center gap-1" data-index="${index}">
+          Ver / Editar
         </button>
       </td>
 
       <!-- Mobile Card View -->
       <td colspan="8" class="sm:hidden p-3">
         <details class="group">
-          <summary class="flex items-center justify-between font-bold text-slate-800 cursor-pointer list-none select-none">
+          <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none select-none">
             <div>
-              <span class="text-blue-600 font-bold text-xs">${item['N° Orden / OT'] || '--'}</span>${rowBadgeHTML}
-              <span class="text-slate-500 font-normal text-[11px] block">${item['Cliente / Ubicación'] || '--'}</span>
+              <span class="text-[#0B57D0] font-mono font-semibold text-xs">${safeOt}</span>${rowBadgeHTML}
+              <span class="text-slate-600 font-normal text-[11px] block">${safeCliente}</span>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[11px] text-slate-500 font-medium">${fechaFormatted}</span>
-              <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+              <span class="text-[11px] font-mono text-slate-500">${fechaFormatted}</span>
+              <span class="text-slate-400 group-open:rotate-180 transition-transform text-[10px]">▼</span>
             </div>
           </summary>
           <div class="mt-2.5 pt-2 border-t border-slate-100 text-xs space-y-1.5 text-slate-600">
-            <p><strong>Técnico:</strong> ${item['Técnico Responsable'] || '--'}</p>
-            <p><strong>Equipo:</strong> ${item['Tipo de Unidad'] || ''} ${item['Marca / Modelo'] || ''}</p>
-            <p><strong>Refrigerante:</strong> ${item['Refrigerante'] || '--'} | <strong>Delta T:</strong> ${item['Med: Delta T (°C)'] ? item['Med: Delta T (°C)'] + ' °C' : '--'}</p>
+            <p><strong>Técnico:</strong> ${safeTecnico}</p>
+            <p><strong>Equipo:</strong> ${safeEquipo}</p>
+            <p><strong>Refrigerante:</strong> <span class="font-mono">${safeRef}</span> | <strong>ΔT:</strong> <span class="font-mono font-semibold text-[#0D7A5F]">${safeDelta}</span></p>
             <div class="pt-2 flex justify-end">
-              <button type="button" class="btn-view-detail-row w-full py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold text-xs transition flex items-center justify-center gap-1.5 shadow-sm" data-index="${index}">
-                👁️ Ver / Editar Orden
+              <button type="button" class="btn-view-detail-row w-full py-2 bg-[#0B57D0] hover:bg-blue-700 text-white rounded-md font-semibold text-xs transition flex items-center justify-center gap-1.5" data-index="${index}">
+                Ver / Editar orden
               </button>
             </div>
           </div>
@@ -2232,15 +2310,15 @@ function openRecordDetail(record) {
     <div class="bg-slate-50 border border-slate-200 p-2 rounded-xl space-y-1">
       <div class="flex flex-wrap justify-between items-center border-b border-slate-200 pb-1 gap-2">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-blue-600">Orden: ${getVal('N° Orden / OT')}</span>
-          <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${badgeClass}">${badgeText}</span>
+          <span class="text-xs font-bold text-blue-600">Orden: ${escapeHtml(getVal('N° Orden / OT'))}</span>
+          <span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${badgeClass}">${escapeHtml(badgeText)}</span>
         </div>
-        <span class="text-xs text-slate-500 font-medium">Fecha: ${fechaVal}</span>
+        <span class="text-xs text-slate-500 font-medium">Fecha: ${escapeHtml(fechaVal)}</span>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-0.5 text-xs">
-        <div><span class="text-slate-400 block text-[9.5px]">Cliente / Ubicación:</span> <strong class="text-slate-800 font-semibold truncate block">${getVal('Cliente / Ubicación')}</strong></div>
-        <div><span class="text-slate-400 block text-[9.5px]">Técnico Responsable:</span> <strong class="text-slate-800 font-semibold truncate block">${getVal('Técnico Responsable')}</strong></div>
-        <div><span class="text-slate-400 block text-[9.5px]">Equipo / Marca:</span> <strong class="text-slate-800 font-semibold truncate block">${getVal('Tipo de Unidad')} ${getVal('Subtipo / Categoría Equipo') ? '(' + getVal('Subtipo / Categoría Equipo') + ')' : ''} ${getVal('Marca / Modelo')}</strong></div>
+        <div><span class="text-slate-400 block text-[9.5px]">Cliente / Ubicación:</span> <strong class="text-slate-800 font-semibold truncate block">${escapeHtml(getVal('Cliente / Ubicación'))}</strong></div>
+        <div><span class="text-slate-400 block text-[9.5px]">Técnico Responsable:</span> <strong class="text-slate-800 font-semibold truncate block">${escapeHtml(getVal('Técnico Responsable'))}</strong></div>
+        <div><span class="text-slate-400 block text-[9.5px]">Equipo / Marca:</span> <strong class="text-slate-800 font-semibold truncate block">${escapeHtml(getVal('Tipo de Unidad'))} ${getVal('Subtipo / Categoría Equipo') ? '(' + escapeHtml(getVal('Subtipo / Categoría Equipo')) + ')' : ''} ${escapeHtml(getVal('Marca / Modelo'))}</strong></div>
         ${tagRefrigeranteHTML}
       </div>
     </div>
@@ -2250,20 +2328,20 @@ function openRecordDetail(record) {
     ${medicionesBlockHTML}
 
     <!-- Section 5: Observaciones Finales (Espacio Maximizado) -->
-    <div class="border border-slate-200 rounded-xl p-2.5 bg-white shadow-sm flex-1">
-      <h4 class="font-bold text-slate-800 text-xs mb-1 flex items-center gap-1">📝 Observaciones y Trabajo Realizado</h4>
-      <p class="bg-slate-50 p-2.5 rounded text-[11px] text-slate-700 whitespace-pre-wrap leading-relaxed border border-slate-200 ${isEquipoOtro ? 'min-h-[220px]' : 'min-h-[90px]'}">${getVal('Diagnóstico y Observaciones Finales')}</p>
+    <div class="border border-slate-200 rounded-md p-2.5 bg-white flex-1">
+      <h4 class="font-semibold text-slate-900 text-xs mb-1">Observaciones y Trabajo Realizado</h4>
+      <p class="bg-slate-50 p-2.5 rounded text-[11px] text-slate-700 whitespace-pre-wrap leading-relaxed border border-slate-200 ${isEquipoOtro ? 'min-h-[220px]' : 'min-h-[90px]'}">${escapeHtml(getVal('Diagnóstico y Observaciones Finales'))}</p>
     </div>
 
     <!-- Signatures Preview -->
     <div class="grid grid-cols-2 gap-3 pt-0.5">
       <div class="border border-slate-200 rounded-xl p-2 bg-slate-50 text-center">
-        <span class="text-[10px] font-semibold text-slate-600 block mb-1">Firma Técnico: ${rawTecNombre}</span>
-        ${rawTecFirma && rawTecFirma.startsWith('data:image') ? `<img src="${rawTecFirma}" class="h-12 mx-auto object-contain bg-white rounded border border-slate-300 p-0.5" alt="Firma Técnico">` : '<span class="text-slate-400 italic text-[10px]">Sin firma</span>'}
+        <span class="text-[10px] font-semibold text-slate-600 block mb-1">Firma Técnico: ${escapeHtml(rawTecNombre)}</span>
+        ${isValidSignatureDataUrl(rawTecFirma) ? `<img src="${rawTecFirma}" class="h-12 mx-auto object-contain bg-white rounded border border-slate-300 p-0.5" alt="Firma Técnico">` : '<span class="text-slate-400 italic text-[10px]">Sin firma</span>'}
       </div>
       <div class="border border-slate-200 rounded-xl p-2 bg-slate-50 text-center">
-        <span class="text-[10px] font-semibold text-slate-600 block mb-1">Firma Cliente: ${rawCliNombre}</span>
-        ${rawCliFirma && rawCliFirma.startsWith('data:image') ? `<img src="${rawCliFirma}" class="h-12 mx-auto object-contain bg-white rounded border border-slate-300 p-0.5" alt="Firma Cliente">` : '<span class="text-slate-400 italic text-[10px]">Sin firma</span>'}
+        <span class="text-[10px] font-semibold text-slate-600 block mb-1">Firma Cliente: ${escapeHtml(rawCliNombre)}</span>
+        ${isValidSignatureDataUrl(rawCliFirma) ? `<img src="${rawCliFirma}" class="h-12 mx-auto object-contain bg-white rounded border border-slate-300 p-0.5" alt="Firma Cliente">` : '<span class="text-slate-400 italic text-[10px]">Sin firma</span>'}
       </div>
     </div>
   `;
@@ -2538,7 +2616,7 @@ async function fetchClients(silent = false) {
   } catch (e) {}
 
   try {
-    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=clientes&_t=' + Date.now();
+    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=clientes&token=' + encodeURIComponent(getSessionToken()) + '&_t=' + Date.now();
     const res = await fetch(fetchUrl, { cache: 'no-store' });
     const text = await res.text();
     if (!text || text.trim().startsWith('<')) {
@@ -2562,7 +2640,7 @@ async function fetchClients(silent = false) {
 
 async function fetchTechnicians(silent = false) {
   try {
-    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=tecnicos&_t=' + Date.now();
+    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=tecnicos&token=' + encodeURIComponent(getSessionToken()) + '&_t=' + Date.now();
     const res = await fetch(fetchUrl, { cache: 'no-store' });
     const text = await res.text();
     if (!text || text.trim().startsWith('<')) {
@@ -2595,7 +2673,7 @@ async function fetchEquipmentTypes(silent = false) {
   } catch (e) {}
 
   try {
-    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=equipos&_t=' + Date.now();
+    const fetchUrl = GOOGLE_SCRIPT_URL + (GOOGLE_SCRIPT_URL.includes('?') ? '&' : '?') + 'action=equipos&token=' + encodeURIComponent(getSessionToken()) + '&_t=' + Date.now();
     const res = await fetch(fetchUrl, { cache: 'no-store' });
     const text = await res.text();
     if (!text || text.trim().startsWith('<')) {
@@ -2677,7 +2755,7 @@ function initClientsAndTechniciansManagement() {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         window.resetClientEditForm();
         setTimeout(() => fetchClients(false), 1200);
@@ -2729,7 +2807,7 @@ function initClientsAndTechniciansManagement() {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         window.resetTechnicianEditForm();
         setTimeout(() => fetchTechnicians(false), 1200);
@@ -2772,7 +2850,7 @@ window.startEditClient = function(id, nombre, ubicacion, telefono, correo) {
   
   const submitBtn = document.getElementById('btn-submit-client');
   const cancelBtn = document.getElementById('btn-cancel-edit-client');
-  if (submitBtn) submitBtn.textContent = '💾 Guardar Cambios';
+  if (submitBtn) submitBtn.textContent = 'Guardar cambios';
   if (cancelBtn) cancelBtn.classList.remove('hidden');
 };
 
@@ -2781,7 +2859,7 @@ window.resetClientEditForm = function() {
   document.getElementById('form-add-client').reset();
   const submitBtn = document.getElementById('btn-submit-client');
   const cancelBtn = document.getElementById('btn-cancel-edit-client');
-  if (submitBtn) submitBtn.textContent = '➕ Registrar Cliente';
+  if (submitBtn) submitBtn.textContent = 'Registrar cliente';
   if (cancelBtn) cancelBtn.classList.add('hidden');
 };
 
@@ -2793,7 +2871,7 @@ window.startEditTechnician = function(id, nombre, cedula, telefono) {
 
   const submitBtn = document.getElementById('btn-submit-tech');
   const cancelBtn = document.getElementById('btn-cancel-edit-tech');
-  if (submitBtn) submitBtn.textContent = '💾 Guardar Cambios';
+  if (submitBtn) submitBtn.textContent = 'Guardar cambios';
   if (cancelBtn) cancelBtn.classList.remove('hidden');
 };
 
@@ -2802,7 +2880,7 @@ window.resetTechnicianEditForm = function() {
   document.getElementById('form-add-technician').reset();
   const submitBtn = document.getElementById('btn-submit-tech');
   const cancelBtn = document.getElementById('btn-cancel-edit-tech');
-  if (submitBtn) submitBtn.textContent = '➕ Registrar Técnico';
+  if (submitBtn) submitBtn.textContent = 'Registrar técnico';
   if (cancelBtn) cancelBtn.classList.add('hidden');
 };
 
@@ -2909,7 +2987,7 @@ function updateClientsUI() {
       tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-slate-400">No hay clientes registrados ${showInactive ? '' : 'activos'}.</td></tr>`;
       return;
     }
-    tbody.innerHTML = listToRender.map(c => {
+    tbody.innerHTML = listToRender.map((c, idx) => {
       const id = String(c.ID || c.id || '--');
       const nombre = String(c['Nombre / Empresa'] || c.nombre || '--');
       const ubicacion = String(c['Ubicación / Dirección'] || c.ubicacion || '--');
@@ -2917,18 +2995,23 @@ function updateClientsUI() {
       const correo = String(c['Correo'] || c.correo || '--');
       const estado = String(c.Estado || c['Estado'] || 'Activo');
       const isInactive = estado === 'Inactivo';
+      const safeNombre = escapeHtml(nombre);
+      const safeUbicacion = escapeHtml(ubicacion);
+      const safeTelefono = escapeHtml(telefono);
+      const safeCorreo = escapeHtml(correo);
+      const safeEstado = escapeHtml(estado);
 
       return `
         <!-- Desktop Row -->
         <tr class="hidden sm:table-row hover:bg-slate-50 border-b border-slate-100 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
-          <td class="py-2 px-3 font-semibold text-slate-800">${nombre}</td>
-          <td class="py-2 px-3 text-slate-600">${ubicacion}</td>
-          <td class="py-2 px-3 text-slate-600">${telefono}</td>
-          <td class="py-2 px-3 font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</td>
-          <td class="py-2 px-3 text-center">
+          <td class="py-2.5 px-3 font-medium text-slate-900">${safeNombre}</td>
+          <td class="py-2.5 px-3 text-slate-600">${safeUbicacion}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${safeTelefono}</td>
+          <td class="py-2.5 px-3 font-medium ${isInactive ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</td>
+          <td class="py-2.5 px-3 text-center">
             <div class="flex items-center justify-center gap-1">
-              <button type="button" onclick="startEditClient('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${ubicacion.replace(/'/g, "\\'")}', '${telefono.replace(/'/g, "\\'")}', '${correo.replace(/'/g, "\\'")}')" class="px-2 py-1 text-[11px] font-semibold rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">✏️ Editar</button>
-              <button type="button" onclick="toggleClientSoftDelete('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${estado}')" class="px-2 py-1 text-[11px] font-semibold rounded ${isInactive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} transition">${isInactive ? '🔄 Reactivar' : '🗑️ Desactivar'}</button>
+              <button type="button" data-action="edit-client" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 transition">Editar</button>
+              <button type="button" data-action="toggle-client" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-300 bg-white ${isInactive ? 'text-emerald-700 hover:bg-emerald-50' : 'text-rose-700 hover:bg-rose-50'} transition">${isInactive ? 'Reactivar' : 'Desactivar'}</button>
             </div>
           </td>
         </tr>
@@ -2937,20 +3020,20 @@ function updateClientsUI() {
         <tr class="sm:hidden border-b border-slate-200 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
           <td colspan="5" class="p-3">
             <details class="group">
-              <summary class="flex items-center justify-between font-bold text-slate-800 cursor-pointer list-none select-none">
-                <span class="text-xs">👥 ${nombre}</span>
+              <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none select-none">
+                <span class="text-xs">${safeNombre}</span>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</span>
-                  <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+                  <span class="text-xs font-medium ${isInactive ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform text-[10px]">▼</span>
                 </div>
               </summary>
               <div class="mt-2.5 pt-2 border-t border-slate-100 text-xs space-y-1.5 text-slate-600">
-                <p><strong>Ubicación:</strong> ${ubicacion}</p>
-                <p><strong>Teléfono:</strong> ${telefono}</p>
-                ${correo && correo !== '--' ? `<p><strong>Correo:</strong> ${correo}</p>` : ''}
+                <p><strong>Ubicación:</strong> ${safeUbicacion}</p>
+                <p><strong>Teléfono:</strong> <span class="font-mono">${safeTelefono}</span></p>
+                ${correo && correo !== '--' ? `<p><strong>Correo:</strong> ${safeCorreo}</p>` : ''}
                 <div class="pt-2 flex items-center justify-end gap-2">
-                  <button type="button" onclick="startEditClient('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${ubicacion.replace(/'/g, "\\'")}', '${telefono.replace(/'/g, "\\'")}', '${correo.replace(/'/g, "\\'")}')" class="px-3 py-1.5 text-xs font-semibold rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">✏️ Editar</button>
-                  <button type="button" onclick="toggleClientSoftDelete('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${estado}')" class="px-3 py-1.5 text-xs font-semibold rounded ${isInactive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} transition">${isInactive ? '🔄 Reactivar' : '🗑️ Desactivar'}</button>
+                  <button type="button" data-action="edit-client" data-id="${escapeHtml(id)}" class="px-3 py-1.5 text-xs font-medium rounded bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 transition">Editar</button>
+                  <button type="button" data-action="toggle-client" data-id="${escapeHtml(id)}" class="px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white ${isInactive ? 'text-emerald-700 hover:bg-emerald-50' : 'text-rose-700 hover:bg-rose-50'} transition">${isInactive ? 'Reactivar' : 'Desactivar'}</button>
                 </div>
               </div>
             </details>
@@ -2958,6 +3041,26 @@ function updateClientsUI() {
         </tr>
       `;
     }).join('');
+    if (!tbody.dataset.delegatedBound) {
+      tbody.dataset.delegatedBound = 'true';
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-id');
+        const c = (clientsCache || []).find(x => String(x.ID || x.id || '--') === targetId);
+        if (!c) return;
+        const nombre = String(c['Nombre / Empresa'] || c.nombre || '--');
+        const ubicacion = String(c['Ubicación / Dirección'] || c.ubicacion || '--');
+        const telefono = String(c['Teléfono'] || c.telefono || '--');
+        const correo = String(c['Correo'] || c.correo || '--');
+        const estado = String(c.Estado || c['Estado'] || 'Activo');
+        if (btn.getAttribute('data-action') === 'edit-client') {
+          window.startEditClient(targetId, nombre, ubicacion, telefono, correo);
+        } else {
+          window.toggleClientSoftDelete(targetId, nombre, estado);
+        }
+      });
+    }
   }
 }
 
@@ -2983,7 +3086,7 @@ async function toggleClientSoftDelete(id, nombre, currentStatus) {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         setTimeout(() => fetchClients(false), 1200);
       } catch (err) {
@@ -3063,18 +3166,22 @@ function updateTechniciansUI() {
       const telefono = String(t['Teléfono'] || t.telefono || '--');
       const estado = String(t.Estado || t['Estado'] || 'Activo');
       const isInactive = estado === 'Inactivo';
+      const safeNombre = escapeHtml(nombre);
+      const safeCedula = escapeHtml(cedula);
+      const safeTelefono = escapeHtml(telefono);
+      const safeEstado = escapeHtml(estado);
 
       return `
         <!-- Desktop Row -->
         <tr class="hidden sm:table-row hover:bg-slate-50 border-b border-slate-100 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
-          <td class="py-2 px-3 font-semibold text-slate-800">${nombre}</td>
-          <td class="py-2 px-3 text-slate-600">${cedula}</td>
-          <td class="py-2 px-3 text-slate-600">${telefono}</td>
-          <td class="py-2 px-3 font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</td>
-          <td class="py-2 px-3 text-center">
+          <td class="py-2.5 px-3 font-medium text-slate-900">${safeNombre}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${safeCedula}</td>
+          <td class="py-2.5 px-3 font-mono text-slate-600">${safeTelefono}</td>
+          <td class="py-2.5 px-3 font-medium ${isInactive ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</td>
+          <td class="py-2.5 px-3 text-center">
             <div class="flex items-center justify-center gap-1">
-              <button type="button" onclick="startEditTechnician('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${cedula.replace(/'/g, "\\'")}', '${telefono.replace(/'/g, "\\'")}')" class="px-2 py-1 text-[11px] font-semibold rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">✏️ Editar</button>
-              <button type="button" onclick="toggleTechnicianSoftDelete('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${estado}')" class="px-2 py-1 text-[11px] font-semibold rounded ${isInactive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} transition">${isInactive ? '🔄 Reactivar' : '🗑️ Desactivar'}</button>
+              <button type="button" data-action="edit-tech" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 transition">Editar</button>
+              <button type="button" data-action="toggle-tech" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-300 bg-white ${isInactive ? 'text-emerald-700 hover:bg-emerald-50' : 'text-rose-700 hover:bg-rose-50'} transition">${isInactive ? 'Reactivar' : 'Desactivar'}</button>
             </div>
           </td>
         </tr>
@@ -3083,19 +3190,19 @@ function updateTechniciansUI() {
         <tr class="sm:hidden border-b border-slate-200 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
           <td colspan="5" class="p-3">
             <details class="group">
-              <summary class="flex items-center justify-between font-bold text-slate-800 cursor-pointer list-none select-none">
-                <span class="text-xs">👨‍🔧 ${nombre}</span>
+              <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none select-none">
+                <span class="text-xs">${safeNombre}</span>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</span>
-                  <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
+                  <span class="text-xs font-medium ${isInactive ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform text-[10px]">▼</span>
                 </div>
               </summary>
               <div class="mt-2.5 pt-2 border-t border-slate-100 text-xs space-y-1.5 text-slate-600">
-                <p><strong>Cédula / ID:</strong> ${cedula}</p>
-                <p><strong>Teléfono:</strong> ${telefono}</p>
+                <p><strong>Cédula / ID:</strong> <span class="font-mono">${safeCedula}</span></p>
+                <p><strong>Teléfono:</strong> <span class="font-mono">${safeTelefono}</span></p>
                 <div class="pt-2 flex items-center justify-end gap-2">
-                  <button type="button" onclick="startEditTechnician('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${cedula.replace(/'/g, "\\'")}', '${telefono.replace(/'/g, "\\'")}')" class="px-3 py-1.5 text-xs font-semibold rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">✏️ Editar</button>
-                  <button type="button" onclick="toggleTechnicianSoftDelete('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${estado}')" class="px-3 py-1.5 text-xs font-semibold rounded ${isInactive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} transition">${isInactive ? '🔄 Reactivar' : '🗑️ Desactivar'}</button>
+                  <button type="button" data-action="edit-tech" data-id="${escapeHtml(id)}" class="px-3 py-1.5 text-xs font-medium rounded bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 transition">Editar</button>
+                  <button type="button" data-action="toggle-tech" data-id="${escapeHtml(id)}" class="px-3 py-1.5 text-xs font-medium rounded border border-slate-300 bg-white ${isInactive ? 'text-emerald-700 hover:bg-emerald-50' : 'text-rose-700 hover:bg-rose-50'} transition">${isInactive ? 'Reactivar' : 'Desactivar'}</button>
                 </div>
               </div>
             </details>
@@ -3103,6 +3210,25 @@ function updateTechniciansUI() {
         </tr>
       `;
     }).join('');
+    if (!tbody.dataset.delegatedBound) {
+      tbody.dataset.delegatedBound = 'true';
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-id');
+        const t = (techniciansCache || []).find(x => String(x.ID || x.id || '--') === targetId);
+        if (!t) return;
+        const nombre = String(t['Nombre del Técnico'] || t.nombre || '--');
+        const cedula = String(t['Cédula / ID'] || t.cedula || '--');
+        const telefono = String(t['Teléfono'] || t.telefono || '--');
+        const estado = String(t.Estado || t['Estado'] || 'Activo');
+        if (btn.getAttribute('data-action') === 'edit-tech') {
+          window.startEditTechnician(targetId, nombre, cedula, telefono);
+        } else {
+          window.toggleTechnicianSoftDelete(targetId, nombre, estado);
+        }
+      });
+    }
   }
 }
 
@@ -3128,7 +3254,7 @@ async function toggleTechnicianSoftDelete(id, nombre, currentStatus) {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         setTimeout(() => fetchTechnicians(false), 1200);
       } catch (err) {
@@ -3280,7 +3406,7 @@ function initEquipmentManagement() {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         window.resetEquipmentEditForm();
         setTimeout(() => fetchEquipmentTypes(false), 1200);
@@ -3300,7 +3426,7 @@ window.startEditEquipment = function(id, nombre, desc) {
 
   const submitBtn = document.getElementById('btn-submit-equipment');
   const cancelBtn = document.getElementById('btn-cancel-edit-equipment');
-  if (submitBtn) submitBtn.textContent = '💾 Guardar Cambios';
+  if (submitBtn) submitBtn.textContent = 'Guardar cambios';
   if (cancelBtn) cancelBtn.classList.remove('hidden');
 };
 
@@ -3309,7 +3435,7 @@ window.resetEquipmentEditForm = function() {
   document.getElementById('form-add-equipment-type').reset();
   const submitBtn = document.getElementById('btn-submit-equipment');
   const cancelBtn = document.getElementById('btn-cancel-edit-equipment');
-  if (submitBtn) submitBtn.textContent = '➕ Agregar al Catálogo';
+  if (submitBtn) submitBtn.textContent = 'Agregar al catálogo';
   if (cancelBtn) cancelBtn.classList.add('hidden');
 };
 
@@ -3367,27 +3493,31 @@ function updateEquipmentTypesUI() {
       const matchesCreator = (uId && creador.toLowerCase().trim() === uId) || (uName && creador.toLowerCase().trim() === uName);
       const canEdit = !isTech || (!isBase && matchesCreator);
 
+      const safeNombre = escapeHtml(nombre);
+      const safeDesc = escapeHtml(desc);
+      const safeEstado = escapeHtml(estado);
+
       let actionButtons = '';
       if (canEdit) {
         actionButtons = `
-          <button type="button" onclick="startEditEquipment('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${desc.replace(/'/g, "\\'")}')" class="px-2 py-1 text-[11px] font-semibold rounded bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 transition">
-            ✏️ Editar
+          <button type="button" data-action="edit-equip" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded bg-white text-[#0B57D0] hover:bg-blue-50 border border-slate-300 transition">
+            Editar
           </button>
-          <button type="button" onclick="toggleEquipmentSoftDelete('${id.replace(/'/g, "\\'")}', '${nombre.replace(/'/g, "\\'")}', '${estado}')" class="px-2 py-1 text-[11px] font-semibold rounded ${isInactive ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' : 'bg-rose-100 text-rose-700 hover:bg-rose-200'} transition">
-            ${isInactive ? '🔄 Reactivar' : '🗑️ Desactivar'}
+          <button type="button" data-action="toggle-equip" data-id="${escapeHtml(id)}" class="px-2.5 py-1 text-[11px] font-medium rounded border border-slate-300 bg-white ${isInactive ? 'text-emerald-700 hover:bg-emerald-50' : 'text-rose-700 hover:bg-rose-50'} transition">
+            ${isInactive ? 'Reactivar' : 'Desactivar'}
           </button>
         `;
       } else {
-        actionButtons = `<span class="text-[10px] font-semibold text-slate-400 bg-slate-100 px-2 py-0.5 rounded border border-slate-200" title="Los equipos base solo los puede editar el Administrador">🔒 Base Inmutable</span>`;
+        actionButtons = `<span class="text-[10px] font-medium text-slate-500 bg-slate-100 px-2 py-0.5 rounded border border-slate-200" title="Los equipos base solo los puede editar el Administrador">Base inmutable</span>`;
       }
 
       return `
         <!-- Desktop Row -->
         <tr class="hidden sm:table-row hover:bg-slate-50 border-b border-slate-100 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
-          <td class="py-2 px-3 font-semibold text-slate-800 flex items-center gap-1.5">${nombre} ${isBase ? '<span class="text-[9.5px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">Base</span>' : '<span class="text-[9.5px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">Personalizado</span>'}</td>
-          <td class="py-2 px-3 text-slate-600">${desc}</td>
-          <td class="py-2 px-3 font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</td>
-          <td class="py-2 px-3 text-center">
+          <td class="py-2.5 px-3 font-medium text-slate-900 flex items-center gap-1.5">${safeNombre} ${isBase ? '<span class="text-[10px] bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded font-medium">Base</span>' : '<span class="text-[10px] bg-blue-50 text-[#0B57D0] border border-blue-200 px-1.5 py-0.5 rounded font-medium">Personalizado</span>'}</td>
+          <td class="py-2.5 px-3 text-slate-600">${safeDesc}</td>
+          <td class="py-2.5 px-3 font-medium ${isInactive ? 'text-rose-700' : 'text-emerald-700'}">${safeEstado}</td>
+          <td class="py-2.5 px-3 text-center">
             <div class="flex items-center justify-center gap-1">
               ${actionButtons}
             </div>
@@ -3398,18 +3528,18 @@ function updateEquipmentTypesUI() {
         <tr class="sm:hidden border-b border-slate-200 ${isInactive ? 'bg-slate-50 opacity-60' : ''}">
           <td colspan="4" class="p-3">
             <details class="group">
-              <summary class="flex items-center justify-between font-bold text-slate-800 cursor-pointer list-none select-none">
+              <summary class="flex items-center justify-between font-semibold text-slate-900 cursor-pointer list-none select-none">
                 <div class="flex items-center gap-1.5 text-xs">
-                  <span>⚙️ ${nombre}</span>
-                  ${isBase ? '<span class="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold">Base</span>' : '<span class="text-[9px] bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded font-bold">Personalizado</span>'}
+                  <span>${safeNombre}</span>
+                  ${isBase ? '<span class="text-[9.5px] bg-slate-100 text-slate-700 border border-slate-200 px-1.5 py-0.5 rounded font-medium">Base</span>' : '<span class="text-[9.5px] bg-blue-50 text-[#0B57D0] border border-blue-200 px-1.5 py-0.5 rounded font-medium">Personalizado</span>'}
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${estado}</span>
+                  <span class="text-xs font-semibold ${isInactive ? 'text-rose-600' : 'text-emerald-600'}">${safeEstado}</span>
                   <span class="text-slate-400 group-open:rotate-180 transition-transform text-xs">▼</span>
                 </div>
               </summary>
               <div class="mt-2.5 pt-2 border-t border-slate-100 text-xs space-y-2 text-slate-600">
-                <p><strong>Descripción:</strong> ${desc}</p>
+                <p><strong>Descripción:</strong> ${safeDesc}</p>
                 <div class="pt-1 flex items-center justify-end gap-2">
                   ${actionButtons}
                 </div>
@@ -3419,6 +3549,24 @@ function updateEquipmentTypesUI() {
         </tr>
       `;
     }).join('');
+    if (!tbody.dataset.delegatedBound) {
+      tbody.dataset.delegatedBound = 'true';
+      tbody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const targetId = btn.getAttribute('data-id');
+        const eq = (equipmentTypesCache || []).find(x => String(x.ID || x.id || '--') === targetId);
+        if (!eq) return;
+        const nombre = String(eq['Nombre Categoría'] || eq.nombre || '--');
+        const desc = String(eq['Descripción / Ejemplo'] || eq.descripcion || '--');
+        const estado = String(eq.Estado || eq['Estado'] || 'Activo');
+        if (btn.getAttribute('data-action') === 'edit-equip') {
+          window.startEditEquipment(targetId, nombre, desc);
+        } else {
+          window.toggleEquipmentSoftDelete(targetId, nombre, estado);
+        }
+      });
+    }
   }
 }
 
@@ -3443,7 +3591,7 @@ async function toggleEquipmentSoftDelete(id, nombre, currentStatus) {
         await fetch(GOOGLE_SCRIPT_URL, {
           method: 'POST',
           mode: 'no-cors',
-          body: JSON.stringify(payload)
+          body: JSON.stringify(Object.assign({}, payload, { token: getSessionToken() }))
         });
         setTimeout(() => fetchEquipmentTypes(false), 1200);
       } catch (err) {
@@ -3673,58 +3821,23 @@ function initChangeOwnPinModal() {
         return;
       }
 
-      const select = document.getElementById('login-user-select');
-      const opt = select ? Array.from(select.options).find(o => o.value === currentUser.id) : null;
-      const expectedPin = opt ? String(opt.dataset.pin || '1234').trim() : '';
-
-      if (expectedPin && currentPin !== expectedPin) {
-        showError('El PIN actual es incorrecto.');
-        return;
-      }
-
       const submitBtn = document.getElementById('btn-submit-change-pin');
       if (submitBtn) submitBtn.disabled = true;
 
       try {
-        await fetch(GOOGLE_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain' },
-          body: JSON.stringify({
-            action: 'change_own_pin',
-            userId: currentUser.id,
-            id: currentUser.id,
-            newPin: newPin
-          })
+        const res = await apiPost({
+          action: 'change_own_pin',
+          currentPin: currentPin,
+          newPin: newPin
         });
 
-        if (opt) opt.dataset.pin = newPin;
-
-        // Actualizar en el estado global y caché local
-        if (Array.isArray(usersDataCache)) {
-          usersDataCache.forEach(u => {
-            const uId = String(u.ID || u.id || '');
-            if (uId === currentUser.id || u.nombre === currentUser.nombre) {
-              u.PIN = newPin;
-              u.pin = newPin;
-            }
-          });
-          try {
-            localStorage.setItem('app_users_custom_v1', JSON.stringify(usersDataCache));
-          } catch (e) {}
+        if (!res || res.result !== 'success') {
+          showError((res && res.error) || 'No se pudo actualizar el PIN.');
+          return;
         }
 
-        if (currentUser) {
-          currentUser.pin = newPin;
-          currentUser.PIN = newPin;
-          try {
-            localStorage.setItem('session_user', JSON.stringify(currentUser));
-          } catch (e) {}
-        }
-
-        populateUserSelect(usersDataCache);
         closeModalHandler();
-        showAlertModal('✅ ¡Tu PIN de acceso ha sido actualizado exitosamente!', 'PIN Actualizado', '🔑');
+        showAlertModal('Tu PIN de acceso ha sido actualizado exitosamente.', 'PIN Actualizado', 'i');
       } catch (err) {
         showError('Ocurrió un error al actualizar el PIN. Intenta nuevamente.');
       } finally {

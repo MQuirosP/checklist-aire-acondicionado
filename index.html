@@ -8,26 +8,38 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36' fill='none'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%2338bdf8'/><stop offset='60%25' stop-color='%230284c7'/><stop offset='100%25' stop-color='%23f59e0b'/></linearGradient></defs><path d='M4 18C7 13 13 13 16 17C19 21 24 22 28 17' stroke='url(%23g)' stroke-width='2.5' stroke-linecap='round' opacity='0.65'/><path d='M8 19L15 26L31 8' stroke='url(%23g)' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/><path d='M11 11C14 8 19 8 23 11' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' opacity='0.8'/></svg>">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts: IBM Plex Sans & IBM Plex Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=116.0">
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen pb-12">
+<body class="bg-[#F2F4F7] text-slate-900 font-sans min-h-screen pb-14">
 
   <!-- Sticky Header Bar -->
-  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-3">
-        <button type="button" id="btn-nav-home" class="bg-blue-600 hover:bg-blue-500 p-2 rounded-lg transition flex items-center gap-1.5 shadow-sm text-xs font-bold hidden" title="Menú Principal">
-          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+        <button type="button" id="btn-nav-home" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1.5 rounded-md transition flex items-center gap-1.5 text-xs font-medium text-slate-200 hidden" title="Menú Principal">
+          <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 00-1-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
           </svg>
-          <span class="hidden sm:inline">Menú</span>
+          <span class="hidden sm:inline">Inicio</span>
         </button>
-        <div class="flex items-center gap-2">
-          <svg class="w-6 h-6 sm:w-7 sm:h-7 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <div class="flex items-center gap-2.5">
+          <svg class="w-6 h-6 shrink-0" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <linearGradient id="tc-logo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
                 <stop offset="0%" stop-color="#38bdf8" />
@@ -39,9 +51,9 @@
             <path d="M8 19L15 26L31 8" stroke="url(#tc-logo-grad)" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
             <path d="M11 11C14 8 19 8 23 11" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
           </svg>
-          <h1 class="text-sm sm:text-lg font-bold leading-tight tracking-tight text-white flex items-center gap-1.5">
+          <h1 class="text-sm sm:text-base font-semibold leading-tight tracking-tight text-white flex items-baseline gap-1.5">
             <span>Tecnicheck</span>
-            <span class="text-xs sm:text-sm font-extrabold text-blue-400 bg-blue-950/80 border border-blue-800/60 px-1.5 py-0.5 rounded-md">PRO</span>
+            <span class="text-[11px] font-mono font-semibold text-sky-400 tracking-wide">PRO</span>
           </h1>
         </div>
       </div>
@@ -49,75 +61,104 @@
       <!-- User Profile & Global Nav -->
       <div class="flex items-center space-x-2 text-xs">
 
-        <!-- Desktop Header Actions -->
         <!-- Desktop Header Actions (SOLO VISIBLE EN DESKTOP >= 768px) -->
-        <div id="desktop-header-actions" class="hidden md:flex items-center space-x-2">
+        <div id="desktop-header-actions" class="hidden md:flex items-center space-x-1.5">
           <!-- Desplegable de Catálogos -->
           <div class="relative">
-            <button type="button" id="btn-catalogues-dropdown" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition flex items-center gap-1.5 font-medium text-xs">
-              <span>📁 Catálogos</span>
-              <span class="text-[10px] text-slate-400">▼</span>
+            <button type="button" id="btn-catalogues-dropdown" class="px-2.5 py-1.5 hover:bg-slate-800 text-slate-200 rounded-md transition flex items-center gap-1.5 font-medium text-xs">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path>
+              </svg>
+              <span>Catálogos</span>
+              <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </button>
-            <div id="catalogues-menu" class="absolute right-0 mt-1.5 w-48 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 space-y-1 z-50 hidden">
-              <button type="button" id="btn-view-clients" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👥 Clientes</button>
-              <button type="button" id="btn-view-technicians" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👨‍🔧 Técnicos</button>
-              <button type="button" id="btn-view-equipments" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">⚙️ Equipos</button>
-              <button type="button" id="btn-view-users" class="w-full text-left px-3 py-2 text-amber-300 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2 hidden">🔐 Usuarios</button>
+            <div id="catalogues-menu" class="absolute right-0 mt-1.5 w-48 bg-white border border-slate-200 rounded-lg shadow-lg p-1 space-y-0.5 z-50 hidden text-slate-700">
+              <button type="button" id="btn-view-clients" class="w-full text-left px-3 py-2 hover:bg-slate-100 rounded-md text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Clientes
+              </button>
+              <button type="button" id="btn-view-technicians" class="w-full text-left px-3 py-2 hover:bg-slate-100 rounded-md text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Técnicos
+              </button>
+              <button type="button" id="btn-view-equipments" class="w-full text-left px-3 py-2 hover:bg-slate-100 rounded-md text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path></svg>
+                Equipos
+              </button>
+              <button type="button" id="btn-view-users" class="w-full text-left px-3 py-2 text-amber-700 hover:bg-amber-50 rounded-md text-xs font-medium flex items-center gap-2 hidden">
+                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                Usuarios
+              </button>
             </div>
           </div>
 
           <!-- Desplegable de Seguridad -->
           <div class="relative">
-            <button type="button" id="btn-security-dropdown" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition flex items-center gap-1.5 font-medium text-xs">
-              <span>🛡️ Seguridad</span>
-              <span class="text-[10px] text-slate-400">▼</span>
+            <button type="button" id="btn-security-dropdown" class="px-2.5 py-1.5 hover:bg-slate-800 text-slate-200 rounded-md transition flex items-center gap-1.5 font-medium text-xs">
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path>
+              </svg>
+              <span>Seguridad</span>
+              <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
             </button>
-            <div id="security-menu" class="absolute right-0 mt-1.5 w-52 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-1.5 space-y-1 z-50 hidden">
-              <button type="button" id="btn-open-change-pin" class="w-full text-left px-3 py-2 text-amber-300 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">🔑 Cambiar mi PIN</button>
-              <button type="button" id="btn-register-biometric" class="w-full text-left px-3 py-2 text-emerald-400 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👆 Vincular Biometría</button>
+            <div id="security-menu" class="absolute right-0 mt-1.5 w-52 bg-white border border-slate-200 rounded-lg shadow-lg p-1 space-y-0.5 z-50 hidden text-slate-700">
+              <button type="button" id="btn-open-change-pin" class="w-full text-left px-3 py-2 hover:bg-slate-100 rounded-md text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+                Cambiar mi PIN
+              </button>
+              <button type="button" id="btn-register-biometric" class="w-full text-left px-3 py-2 text-emerald-700 hover:bg-emerald-50 rounded-md text-xs font-medium flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+                Vincular Biometría
+              </button>
             </div>
           </div>
 
-          <button type="button" id="btn-view-history" class="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-md transition flex items-center gap-1 shadow-sm text-xs">📋 Órdenes</button>
-          <button type="button" id="btn-nav-logout" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-medium rounded-md transition flex items-center gap-1 text-xs shadow-sm ml-1" title="Cerrar Sesión">🔒 Salir</button>
+          <button type="button" id="btn-view-history" class="px-3 py-1.5 bg-[#0B57D0] hover:bg-blue-700 text-white font-medium rounded-md transition flex items-center gap-1.5 text-xs">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+            Órdenes
+          </button>
+          <button type="button" id="btn-nav-logout" class="px-2.5 py-1.5 text-slate-300 hover:text-white hover:bg-slate-800 border border-slate-700 font-medium rounded-md transition flex items-center gap-1.5 text-xs ml-1" title="Cerrar Sesión">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+            Salir
+          </button>
         </div>
 
         <!-- Mobile Hamburger Dropdown Menu (SOLO VISIBLE EN MOVIL < 768px) -->
         <div class="relative md:hidden">
-          <button type="button" id="btn-mobile-menu" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg transition flex items-center justify-center hidden" title="Menú">
-            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          <button type="button" id="btn-mobile-menu" class="p-2 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-md transition flex items-center justify-center hidden" title="Menú">
+            <svg class="w-5 h-5 text-slate-200" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
             </svg>
           </button>
-          <div id="mobile-dropdown-menu" class="absolute right-0 mt-2 w-60 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl p-2 space-y-2 z-50 hidden">
+          <div id="mobile-dropdown-menu" class="absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-lg shadow-xl p-1.5 space-y-1.5 z-50 hidden text-slate-700">
             <div>
-              <p class="px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">Navegación</p>
-              <div class="space-y-1">
-                <button type="button" id="btn-mobile-nav-home" class="w-full text-left px-3 py-2 text-blue-400 font-semibold hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">🏠 Menú Principal</button>
-                <button type="button" id="btn-mobile-history" class="w-full text-left px-3 py-2 text-blue-400 font-semibold hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">📋 Ver Registros</button>
+              <p class="px-2.5 py-1 text-[10px] font-semibold text-slate-400">Navegación</p>
+              <div class="space-y-0.5">
+                <button type="button" id="btn-mobile-nav-home" class="w-full text-left px-2.5 py-2 text-slate-800 font-medium hover:bg-slate-100 rounded-md text-xs flex items-center gap-2">Inicio</button>
+                <button type="button" id="btn-mobile-history" class="w-full text-left px-2.5 py-2 text-[#0B57D0] font-semibold hover:bg-blue-50 rounded-md text-xs flex items-center gap-2">Ver Registros</button>
               </div>
             </div>
 
-            <div>
-              <p class="px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">Administración</p>
-              <div class="space-y-1">
-                <button type="button" id="btn-mobile-clients" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👥 Clientes</button>
-                <button type="button" id="btn-mobile-technicians" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👨‍🔧 Técnicos</button>
-                <button type="button" id="btn-mobile-equipments" class="w-full text-left px-3 py-2 text-slate-200 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">⚙️ Catálogo Equipos</button>
-                <button type="button" id="btn-mobile-users" class="w-full text-left px-3 py-2 text-amber-300 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2 border border-amber-500/20 bg-amber-500/5 hidden">🔐 Gestión Usuarios</button>
+            <div class="border-t border-slate-100 pt-1">
+              <p class="px-2.5 py-1 text-[10px] font-semibold text-slate-400">Catálogos</p>
+              <div class="space-y-0.5">
+                <button type="button" id="btn-mobile-clients" class="w-full text-left px-2.5 py-2 text-slate-700 hover:bg-slate-100 rounded-md text-xs flex items-center gap-2">Clientes</button>
+                <button type="button" id="btn-mobile-technicians" class="w-full text-left px-2.5 py-2 text-slate-700 hover:bg-slate-100 rounded-md text-xs flex items-center gap-2">Técnicos</button>
+                <button type="button" id="btn-mobile-equipments" class="w-full text-left px-2.5 py-2 text-slate-700 hover:bg-slate-100 rounded-md text-xs flex items-center gap-2">Catálogo Equipos</button>
+                <button type="button" id="btn-mobile-users" class="w-full text-left px-2.5 py-2 text-amber-700 hover:bg-amber-50 rounded-md text-xs flex items-center gap-2 hidden">Gestión Usuarios</button>
               </div>
             </div>
 
-            <div>
-              <p class="px-2 pb-1 text-[9px] font-semibold uppercase tracking-[0.18em] text-slate-400">Seguridad</p>
-              <div class="space-y-1">
-                <button type="button" id="btn-mobile-change-pin" class="w-full text-left px-3 py-2 text-amber-300 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2 border border-amber-500/20 bg-amber-500/5">🔑 Cambiar mi PIN</button>
-                <button type="button" id="btn-mobile-biometric" class="w-full text-left px-3 py-2 text-emerald-400 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">👆 Vincular Biometría</button>
+            <div class="border-t border-slate-100 pt-1">
+              <p class="px-2.5 py-1 text-[10px] font-semibold text-slate-400">Seguridad</p>
+              <div class="space-y-0.5">
+                <button type="button" id="btn-mobile-change-pin" class="w-full text-left px-2.5 py-2 text-slate-700 hover:bg-slate-100 rounded-md text-xs flex items-center gap-2">Cambiar mi PIN</button>
+                <button type="button" id="btn-mobile-biometric" class="w-full text-left px-2.5 py-2 text-emerald-700 hover:bg-emerald-50 rounded-md text-xs flex items-center gap-2">Vincular Biometría</button>
               </div>
             </div>
 
-            <div class="pt-1 border-t border-slate-800">
-              <button type="button" id="btn-mobile-logout" class="w-full text-left px-3 py-2 text-rose-400 hover:bg-slate-800 rounded-lg text-xs flex items-center gap-2">🔒 Cerrar Sesión</button>
+            <div class="pt-1 border-t border-slate-200">
+              <button type="button" id="btn-mobile-logout" class="w-full text-left px-2.5 py-2 text-rose-700 hover:bg-rose-50 rounded-md text-xs font-medium flex items-center gap-2">Cerrar Sesión</button>
             </div>
           </div>
         </div>
@@ -128,247 +169,225 @@
   <main class="max-w-5xl mx-auto px-4 pt-6">
 
     <!-- 1. VISTA DE LOGIN / CONFIGURACIÓN INICIAL (#view-login) -->
-    <div id="view-login" class="max-w-md mx-auto py-8">
-      <!-- Card Login -->
-      <div class="bg-white rounded-2xl shadow-xl border border-slate-200 p-6 space-y-6">
-        <div class="text-center space-y-1">
-          <div class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md mb-3">
-            <svg class="w-9 h-9" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-            </svg>
-          </div>
-          <h2 id="login-title" class="text-xl font-bold text-slate-800">Acceso al Sistema</h2>
-          <p id="login-subtitle" class="text-xs text-slate-500">Ingresa tu PIN de 4 dígitos para continuar</p>
+    <div id="view-login" class="max-w-sm mx-auto py-6 sm:py-10">
+      <div class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="px-6 pt-6 pb-4 border-b border-slate-200">
+          <h2 id="login-title" class="text-lg font-semibold text-slate-900">Acceso de Técnico</h2>
+          <p id="login-subtitle" class="text-xs text-slate-500 mt-0.5">Selecciona tu usuario e ingresa el PIN de 4 dígitos</p>
         </div>
 
-        <!-- Modo Asistente de Registro / Configuración Inicial -->
-        <form id="form-initial-setup" class="space-y-4 hidden">
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-xs text-blue-900">
-            <strong>📝 Registro de Usuario:</strong> Completa el formulario para crear tu usuario y PIN.
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre Completo:</label>
-            <input type="text" id="setup-name" placeholder="Ej. Juan Pérez" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm">
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Definir PIN (4 Dígitos):</label>
-            <input type="password" id="setup-pin" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-center tracking-widest text-lg font-bold">
-          </div>
-          <div id="setup-role-container">
-            <label class="block text-xs font-semibold text-slate-700 mb-1">Rol de Usuario:</label>
-            <input type="text" id="setup-role-display" value="Técnico" readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-100 rounded-lg text-sm font-bold text-blue-700 cursor-not-allowed">
-            <input type="hidden" id="setup-role" value="Técnico">
-          </div>
-          <button type="submit" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-sm transition shadow-md">
-            🚀 Crear Usuario e Iniciar Sesión
-          </button>
-          <button type="button" id="btn-cancel-register" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-xs transition">
-            Volver a Selección de PIN
-          </button>
-        </form>
-
-        <!-- Modo Teclado PIN (Ingreso Normal) -->
-        <div id="login-pin-container" class="space-y-5">
-          <!-- User Selector Dropdown -->
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">Seleccionar Usuario:</label>
-            <select id="login-user-select" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white font-medium">
-              <option value="" disabled selected>Seleccionar Usuario...</option>
-            </select>
-          </div>
-
-          <!-- Keypad Display -->
-          <div class="bg-slate-900 text-white rounded-xl p-3 text-center">
-            <div class="text-[10px] text-slate-400 font-semibold uppercase tracking-wider mb-1">PIN de Seguridad</div>
-            <div id="pin-display" class="text-3xl font-mono tracking-widest font-bold h-8 flex items-center justify-center text-blue-400">••••</div>
-          </div>
-
-          <!-- Keypad Grid -->
-          <div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto">
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="1">1</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="2">2</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="3">3</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="4">4</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="5">5</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="6">6</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="7">7</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="8">8</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="9">9</button>
-            <button type="button" id="btn-pin-clear" class="py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition">C</button>
-            <button type="button" class="btn-pin py-3 bg-slate-100 hover:bg-slate-200 active:bg-blue-100 text-slate-800 font-bold text-lg rounded-xl transition" data-num="0">0</button>
-            <button type="button" id="btn-pin-backspace" class="py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold text-xs rounded-xl transition">⌫</button>
-          </div>
-
-          <!-- Biometrics & Register Actions -->
-          <div class="pt-3 border-t border-slate-100 space-y-2">
-            <button type="button" id="btn-biometrics-login" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 shadow-sm">
-              <span>👆</span>
-              <span>Ingresar con Huella / Face ID</span>
+        <div class="p-6">
+          <!-- Modo Asistente de Registro / Configuración Inicial -->
+          <form id="form-initial-setup" class="space-y-4 hidden">
+            <div class="border-l-2 border-[#0B57D0] bg-slate-50 px-3 py-2 text-xs text-slate-700">
+              Completa tus datos para habilitar tu PIN de acceso.
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre completo</label>
+              <input type="text" id="setup-name" placeholder="Ej. Juan Pérez" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Definir PIN (4 dígitos)</label>
+              <input type="password" id="setup-pin" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-center font-mono tracking-[0.5em] text-lg font-semibold focus:ring-2 focus:ring-blue-600">
+            </div>
+            <div id="setup-role-container">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Rol asignado</label>
+              <input type="text" id="setup-role-display" value="Técnico" readonly class="w-full px-3 py-2 border border-slate-200 bg-slate-100 rounded-md text-sm font-semibold text-slate-700 cursor-not-allowed">
+              <input type="hidden" id="setup-role" value="Técnico">
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md text-sm transition">
+              Crear usuario e ingresar
             </button>
-            <button type="button" id="btn-show-register" class="w-full py-2 text-xs text-blue-600 hover:text-blue-800 font-bold underline text-center block">
-              ➕ ¿No tienes PIN? Crear nuevo usuario aquí
+            <button type="button" id="btn-cancel-register" class="w-full py-2 border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-md text-xs transition">
+              Volver al acceso con PIN
             </button>
+          </form>
+
+          <!-- Modo Teclado PIN (Ingreso Normal) -->
+          <div id="login-pin-container" class="space-y-5">
+            <!-- User Selector Dropdown -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1" for="login-user-select">Usuario</label>
+              <select id="login-user-select" class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm bg-white font-medium focus:ring-2 focus:ring-blue-600">
+                <option value="" disabled selected>Seleccionar Usuario...</option>
+              </select>
+            </div>
+
+            <!-- Keypad Display -->
+            <div class="bg-slate-50 border border-slate-300 rounded-md py-3 px-4 text-center">
+              <div class="text-[11px] text-slate-500 font-medium mb-1">PIN de seguridad</div>
+              <div id="pin-display" class="text-2xl font-mono tracking-[0.6em] font-semibold h-8 flex items-center justify-center text-slate-900">••••</div>
+            </div>
+
+            <!-- Keypad Grid -->
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="1">1</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="2">2</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="3">3</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="4">4</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="5">5</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="6">6</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="7">7</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="8">8</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="9">9</button>
+              <button type="button" id="btn-pin-clear" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-mono font-semibold text-xs rounded-md border border-slate-300 transition">Limpiar</button>
+              <button type="button" class="btn-pin py-3 bg-white hover:bg-slate-50 active:bg-slate-100 text-slate-900 font-mono font-semibold text-lg rounded-md border border-slate-300 transition" data-num="0">0</button>
+              <button type="button" id="btn-pin-backspace" class="py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm rounded-md border border-slate-300 transition" aria-label="Borrar">⌫</button>
+            </div>
+
+            <!-- Biometrics & Register Actions -->
+            <div class="pt-3 border-t border-slate-200 space-y-2">
+              <button type="button" id="btn-biometrics-login" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-md text-xs font-medium transition flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.054-.09A13.916 13.916 0 008 11a4 4 0 118 0c0 1.017-.07 2.019-.203 3m-2.118 6.844A21.88 21.88 0 0015.171 17m3.839 1.132c.645-2.266.99-4.659.99-7.132A8 8 0 008 4.07M3 15.364c.64-1.319 1-2.8 1-4.364 0-1.457.39-2.823 1.07-4"></path></svg>
+                <span>Ingresar con biometría</span>
+              </button>
+              <button type="button" id="btn-show-register" class="w-full py-1.5 text-xs text-[#0B57D0] hover:underline font-medium text-center block">
+                Registrar nuevo usuario
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 2. DASHBOARD PRINCIPAL DE CARDS (#view-dashboard) -->
+    <!-- 2. DASHBOARD PRINCIPAL (#view-dashboard) -->
     <div id="view-dashboard" class="space-y-6 hidden">
-      <!-- Welcome Header -->
-      <div class="bg-gradient-to-r from-slate-900 via-blue-900 to-slate-900 rounded-2xl p-6 text-white shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <!-- Barra de Estado Operativo -->
+      <div class="bg-white rounded-lg border border-[#D5DCE4] px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <span class="text-xs text-blue-300 font-semibold uppercase tracking-wider">Menú Principal</span>
-          <h2 id="dashboard-welcome-name" class="text-2xl font-bold">¡Bienvenido! 👋</h2>
-          <p class="text-xs text-slate-300 mt-1">Selecciona una opción para gestionar mantenimientos y catálogos.</p>
+          <p class="text-xs text-slate-500">Sesión activa</p>
+          <h2 id="dashboard-welcome-name" class="text-xl font-semibold text-slate-900">Panel Operativo</h2>
         </div>
-        <div class="flex items-center gap-2">
-          <span id="dashboard-user-role-pill" class="px-3 py-1 bg-blue-600 text-white rounded-full text-xs font-bold shadow-sm">Técnico</span>
+        <div class="flex items-center gap-2.5">
+          <span id="dashboard-user-role-pill" class="px-2.5 py-1 bg-slate-100 text-slate-700 border border-slate-300 rounded-md text-xs font-mono font-medium">Técnico</span>
         </div>
       </div>
 
-      <!-- Cards Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        
-        <!-- Card 1: Crear Orden -->
-        <div id="card-create-order" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-blue-600 transition">Crear Orden</h3>
+      <!-- Acciones Principales de Campo -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Acción Primaria: Crear Orden -->
+        <div id="card-create-order" class="md:col-span-2 bg-[#0B57D0] hover:bg-blue-700 text-white rounded-lg p-6 cursor-pointer transition flex flex-col justify-between gap-6">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-mono text-blue-100">Acción principal</span>
+              <h3 class="text-xl font-semibold text-white">Crear Orden de Servicio</h3>
+              <p class="text-xs text-blue-100 max-w-md leading-relaxed">Registrar inspección de mantenimiento preventivo, correctivo o protocolo de instalación y puesta en marcha.</p>
             </div>
-            <p class="text-xs text-slate-500">Nueva inspección y reporte de mantenimiento preventivo/correctivo A/C.</p>
+            <div class="w-10 h-10 rounded-md bg-white/15 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+              </svg>
+            </div>
           </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-blue-600 font-semibold">
-            <span>Iniciar Orden</span>
-            <span>➔</span>
+          <div class="flex items-center justify-between text-xs font-semibold border-t border-white/20 pt-3">
+            <span>Abrir formulario de inspección</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
           </div>
         </div>
 
-        <!-- Card 2: Ver Órdenes -->
-        <div id="card-view-orders" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-emerald-600 transition">Ver Órdenes</h3>
+        <!-- Acción Secundaria: Ver Órdenes -->
+        <div id="card-view-orders" class="bg-white hover:border-slate-400 rounded-lg p-6 border border-[#D5DCE4] cursor-pointer transition flex flex-col justify-between gap-6">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-semibold text-slate-900 text-base">Historial de Órdenes</h3>
+              <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+              </svg>
             </div>
-            <p class="text-xs text-slate-500">Consulta de historial, edición, firmas y exportación a PDF.</p>
+            <p class="text-xs text-slate-500 leading-relaxed">Consultar órdenes guardadas, editar registros, revisar firmas y exportar reportes en PDF.</p>
           </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-emerald-600 font-semibold">
-            <span>Ver Historial</span>
-            <span>➔</span>
+          <div class="flex items-center justify-between text-xs font-semibold text-[#0B57D0] border-t border-slate-100 pt-3">
+            <span>Abrir historial</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
           </div>
         </div>
+      </div>
 
-        <!-- Card 3: Clientes -->
-        <div id="card-manage-clients" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
-                </svg>
+      <!-- Directorio de Catálogos y Administración -->
+      <div class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200">
+          <h3 class="text-xs font-semibold text-slate-600">Catálogos y administración</h3>
+        </div>
+        <div class="divide-y divide-slate-200">
+          <!-- Fila: Clientes -->
+          <div id="card-manage-clients" class="px-5 py-3.5 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900">Clientes</p>
+                <p class="text-xs text-slate-500 truncate">Directorio de empresas, sucursales y ubicaciones de servicio.</p>
               </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-amber-600 transition">Clientes</h3>
             </div>
-            <p class="text-xs text-slate-500">Directorio de empresas, clientes y direcciones de ubicación.</p>
+            <span class="text-xs font-medium text-[#0B57D0] shrink-0">Gestionar</span>
           </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-amber-600 font-semibold">
-            <span>Gestionar Clientes</span>
-            <span>➔</span>
+
+          <!-- Fila: Técnicos -->
+          <div id="card-manage-techs" class="px-5 py-3.5 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6"></path>
+              </svg>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900">Técnicos</p>
+                <p class="text-xs text-slate-500 truncate">Personal técnico autorizado para asignación de órdenes.</p>
+              </div>
+            </div>
+            <span class="text-xs font-medium text-[#0B57D0] shrink-0">Gestionar</span>
+          </div>
+
+          <!-- Fila: Equipos -->
+          <div id="card-manage-equipment" class="px-5 py-3.5 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+              </svg>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900">Catálogo de Equipos</p>
+                <p class="text-xs text-slate-500 truncate">Categorías personalizadas de refrigeración comercial y unidades especiales.</p>
+              </div>
+            </div>
+            <span class="text-xs font-medium text-[#0B57D0] shrink-0">Gestionar</span>
+          </div>
+
+          <!-- Fila: Usuarios (Solo Administrador) -->
+          <div id="card-manage-users" class="px-5 py-3.5 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between gap-4 hidden">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg class="w-5 h-5 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+              </svg>
+              <div class="min-w-0">
+                <p class="text-sm font-semibold text-slate-900">Usuarios y Accesos</p>
+                <p class="text-xs text-slate-500 truncate">Administración de PINs, roles (Administrador / Técnico) y estado de acceso.</p>
+              </div>
+            </div>
+            <span class="text-xs font-medium text-[#0B57D0] shrink-0">Administrar</span>
           </div>
         </div>
-
-        <!-- Card 4: Técnicos -->
-        <div id="card-manage-techs" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 012-2h2a2 2 0 012 2v1m-6 0h6"></path>
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-purple-600 transition">Técnicos</h3>
-            </div>
-            <p class="text-xs text-slate-500">Lista de personal técnico responsable para asignación de órdenes.</p>
-          </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-purple-600 font-semibold">
-            <span>Ver Técnicos</span>
-            <span>➔</span>
-          </div>
-        </div>
-
-        <!-- Card 5: Equipos -->
-        <div id="card-manage-equipment" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-cyan-600 transition">Equipos</h3>
-            </div>
-            <p class="text-xs text-slate-500">Catálogo de tipos de unidades A/C y refrigeración comercial.</p>
-          </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-cyan-600 font-semibold">
-            <span>Catálogo Equipos</span>
-            <span>➔</span>
-          </div>
-        </div>
-
-        <!-- Card 6: Usuarios (Solo Administrador) -->
-        <div id="card-manage-users" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group flex flex-col justify-between hidden">
-          <div class="space-y-2.5">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 bg-indigo-100 text-indigo-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition shrink-0">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
-                </svg>
-              </div>
-              <h3 class="font-bold text-slate-800 text-base group-hover:text-indigo-600 transition">Usuarios & Accesos</h3>
-            </div>
-            <p class="text-xs text-slate-500">Gestión de PINs, roles (Admin/Técnico) y permisos de acceso.</p>
-          </div>
-          <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-indigo-600 font-semibold">
-            <span>Administrar Accesos</span>
-            <span>➔</span>
-          </div>
-        </div>
-
       </div>
     </div>
 
     <!-- 3. VISTA DEL FORMULARIO DE MANTENIMIENTO (#view-form) -->
     <div id="view-form" class="hidden">
       <!-- Banner de Indicador Modo Edición -->
-      <div id="edit-mode-banner" class="hidden mb-4 p-3 bg-amber-50 border border-amber-300 rounded-xl flex items-center justify-between shadow-sm">
-        <div class="flex items-center gap-2 text-amber-800 text-xs font-semibold">
-          <span class="text-sm">✏️</span>
-          <span>Editando Orden Existente: <strong id="edit-mode-ot-name" class="font-mono text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-200">OT-2026-XXXX</strong></span>
+      <div id="edit-mode-banner" class="hidden mb-4 px-4 py-3 bg-amber-50 border border-amber-300 border-l-4 border-l-amber-600 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-amber-900 text-xs font-medium">
+          <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          <span>Editando orden existente: <strong id="edit-mode-ot-name" class="font-mono text-amber-950 bg-amber-100 px-1.5 py-0.5 rounded border border-amber-300">OT-2026-XXXX</strong></span>
         </div>
-        <button type="button" id="btn-cancel-edit-mode" class="px-3 py-1 bg-amber-200 hover:bg-amber-300 text-amber-900 rounded-lg text-xs font-bold transition border border-amber-400 flex items-center gap-1">
-          ❌ Cancelar Edición y Crear Nueva Orden
+        <button type="button" id="btn-cancel-edit-mode" class="px-3 py-1.5 bg-white hover:bg-amber-100 text-amber-900 rounded-md text-xs font-semibold transition border border-amber-300 flex items-center gap-1.5 self-start sm:self-auto">
+          Cancelar edición
         </button>
       </div>
 
-      <form id="checklist-form" class="space-y-6">
+      <form id="checklist-form" class="space-y-5">
+        <input type="hidden" id="form-session-token" name="sessionToken" value="">
 
       <!-- DATOS GENERALES -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-900 text-white px-5 py-3.5 flex justify-between items-center">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-            </svg>
+      <section class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3 flex justify-between items-center">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900">
             Información General de la Orden
           </h2>
         </div>
@@ -377,17 +396,17 @@
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-semibold text-slate-600" for="fecha">Fecha:</label>
-              <button type="button" id="btn-fill-today" class="text-[10px] text-blue-600 hover:text-blue-800 font-semibold underline">📅 Hoy</button>
+              <button type="button" id="btn-fill-today" class="text-[11px] text-[#0B57D0] hover:underline font-medium">Hoy</button>
             </div>
-            <input type="date" id="fecha" name="fecha" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+            <input type="date" id="fecha" name="fecha" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1">
               <label class="block text-xs font-semibold text-slate-600" for="ot">N° de Orden:</label>
-              <button type="button" id="btn-auto-ot" class="text-[10px] text-blue-600 hover:text-blue-800 font-semibold underline">Generar OT</button>
+              <button type="button" id="btn-auto-ot" class="text-[11px] text-[#0B57D0] hover:underline font-medium">Generar OT</button>
             </div>
-            <input type="text" id="ot" name="ot" placeholder="Ej. OT-2026-0001" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500">
+            <input type="text" id="ot" name="ot" placeholder="Ej. OT-2026-0001" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-blue-500">
             <span id="ot-validation-badge" class="block text-[11px] font-medium mt-1 hidden"></span>
           </div>
 
@@ -464,29 +483,29 @@
       </section>
 
       <!-- SECCIÓN ESPECIALIZADA: PROTOCOLO DE INSTALACIÓN, HERMETICIDAD Y VACÍO (#section-instalacion) -->
-      <section id="section-instalacion" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5 flex justify-between items-center">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">🛠️</span>
-            Protocolo de Instalación, Hermeticidad y Vacío (Puesta en Marcha)
+      <section id="section-instalacion" class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0D7A5F] px-5 py-3 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900">
+            Protocolo de Instalación, Hermeticidad y Vacío
           </h2>
-          <button type="button" id="btn-bulk-install-ok" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded transition flex items-center gap-1">
-            ✓ Marcar Todo Conforme (OK)
+          <button type="button" id="btn-bulk-install-ok" class="text-xs border border-emerald-700 text-emerald-800 bg-white hover:bg-emerald-50 px-3 py-1 rounded-md font-medium transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            Marcar todo OK
           </button>
         </div>
 
         <div class="p-5 space-y-5">
           <!-- Sub-bloque 1: Parámetros Frigoríficos y Prueba de Vacío -->
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
-              <span>🧪</span> Circuito Frigorífico, Presurización y Vacío
+            <h3 class="text-xs font-semibold text-slate-700 mb-3">
+              Circuito Frigorífico, Presurización y Vacío
             </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-md border border-slate-200">
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="inst_longitud_tuberia">Longitud Tubería:</label>
                 <div class="flex items-center gap-1">
-                  <input type="number" step="0.1" min="0" id="inst_longitud_tuberia" name="inst_longitud_tuberia" placeholder="Ej. 4.5" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
-                  <span class="text-xs font-medium text-slate-500 whitespace-nowrap">m</span>
+                  <input type="number" step="0.1" min="0" id="inst_longitud_tuberia" name="inst_longitud_tuberia" placeholder="Ej. 4.5" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono focus:ring-1 focus:ring-blue-500">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">m</span>
                 </div>
               </div>
 
@@ -506,19 +525,19 @@
               <div>
                 <div class="flex items-center justify-between mb-1">
                   <label class="block text-xs font-semibold text-slate-600" for="inst_vacio_micrones">Vacío Alcanzado:</label>
-                  <span id="badge-vacio-micrones" class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-200 text-slate-600">Meta &lt; 500 µm</span>
+                  <span id="badge-vacio-micrones" class="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">Meta &lt; 500 µm</span>
                 </div>
                 <div class="flex items-center gap-1">
-                  <input type="number" step="1" min="0" id="inst_vacio_micrones" name="inst_vacio_micrones" placeholder="Ej. 380" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
-                  <span class="text-xs font-medium text-slate-500 whitespace-nowrap">µm</span>
+                  <input type="number" step="1" min="0" id="inst_vacio_micrones" name="inst_vacio_micrones" placeholder="Ej. 380" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono focus:ring-1 focus:ring-blue-500">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">µm</span>
                 </div>
               </div>
 
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="inst_tiempo_vacio">Retención Vacío:</label>
                 <div class="flex items-center gap-1">
-                  <input type="number" step="1" min="0" id="inst_tiempo_vacio" name="inst_tiempo_vacio" placeholder="Ej. 15" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
-                  <span class="text-xs font-medium text-slate-500 whitespace-nowrap">min</span>
+                  <input type="number" step="1" min="0" id="inst_tiempo_vacio" name="inst_tiempo_vacio" placeholder="Ej. 15" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono focus:ring-1 focus:ring-blue-500">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">min</span>
                 </div>
               </div>
 
@@ -534,8 +553,8 @@
               <div>
                 <label class="block text-xs font-semibold text-slate-600 mb-1" for="inst_presion_nitrogeno">Presión Nitrógeno:</label>
                 <div class="flex items-center gap-1">
-                  <input type="number" step="5" min="0" id="inst_presion_nitrogeno" name="inst_presion_nitrogeno" placeholder="Ej. 350" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
-                  <span class="text-xs font-medium text-slate-500 whitespace-nowrap">PSI</span>
+                  <input type="number" step="5" min="0" id="inst_presion_nitrogeno" name="inst_presion_nitrogeno" placeholder="Ej. 350" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded text-xs font-mono focus:ring-1 focus:ring-blue-500">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">PSI</span>
                 </div>
               </div>
 
@@ -558,18 +577,18 @@
 
           <!-- Sub-bloque 2: Checklist de Montaje Mecánico, Drenaje y Seguridad Eléctrica -->
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-1.5">
-              <span>📋</span> Verificaciones de Montaje Mecánico, Drenaje y Seguridad
+            <h3 class="text-xs font-semibold text-slate-700 mb-2">
+              Verificaciones de Montaje Mecánico, Drenaje y Seguridad
             </h3>
-            <div class="space-y-3" id="section-install-checks">
+            <div class="divide-y divide-slate-200 border border-slate-200 rounded-md" id="section-install-checks">
               <!-- Item 1: Evaporadora -->
-              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div class="px-4 py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span class="font-medium text-sm text-slate-800">1. Montaje y Nivelación de Unidad Evaporadora</span>
-                    <p class="text-[11px] text-slate-500">Placa nivelada sólidamente con caída leve hacia el lado del desagüe.</p>
+                    <span class="font-medium text-sm text-slate-900">1. Montaje y Nivelación de Unidad Evaporadora</span>
+                    <p class="text-xs text-slate-500">Placa nivelada sólidamente con caída leve hacia el lado del desagüe.</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <label class="radio-btn"><input type="radio" name="inst_chk_evap" value="B" checked><span>OK</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_evap" value="R"><span>R</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_evap" value="M"><span>M</span></label>
@@ -579,13 +598,13 @@
               </div>
 
               <!-- Item 2: Condensadora -->
-              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div class="px-4 py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span class="font-medium text-sm text-slate-800">2. Fijación y Base de Unidad Condensadora</span>
-                    <p class="text-[11px] text-slate-500">Soportes/base nivelada con amortiguadores de vibración colocados.</p>
+                    <span class="font-medium text-sm text-slate-900">2. Fijación y Base de Unidad Condensadora</span>
+                    <p class="text-xs text-slate-500">Soportes/base nivelada con amortiguadores de vibración colocados.</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <label class="radio-btn"><input type="radio" name="inst_chk_cond" value="B" checked><span>OK</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_cond" value="R"><span>R</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_cond" value="M"><span>M</span></label>
@@ -595,13 +614,13 @@
               </div>
 
               <!-- Item 3: Pase de Muro y Aislamiento -->
-              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div class="px-4 py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span class="font-medium text-sm text-slate-800">3. Pase de Muro y Aislamiento Térmico UV</span>
-                    <p class="text-[11px] text-slate-500">Pase sellado herméticamente, coquilla aislante sin empalmes descubiertos y cinta UV.</p>
+                    <span class="font-medium text-sm text-slate-900">3. Pase de Muro y Aislamiento Térmico UV</span>
+                    <p class="text-xs text-slate-500">Pase sellado herméticamente, coquilla aislante sin empalmes descubiertos y cinta UV.</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <label class="radio-btn"><input type="radio" name="inst_chk_aislamiento" value="B" checked><span>OK</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_aislamiento" value="R"><span>R</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_aislamiento" value="M"><span>M</span></label>
@@ -611,13 +630,13 @@
               </div>
 
               <!-- Item 4: Drenaje Hidráulico -->
-              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div class="px-4 py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span class="font-medium text-sm text-slate-800">4. Prueba Hidráulica de Desagüe / Drenaje</span>
-                    <p class="text-[11px] text-slate-500">Prueba con agua comprobando descarga libre continua y cero goteo interno.</p>
+                    <span class="font-medium text-sm text-slate-900">4. Prueba Hidráulica de Desagüe / Drenaje</span>
+                    <p class="text-xs text-slate-500">Prueba con agua comprobando descarga libre continua y cero goteo interno.</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <label class="radio-btn"><input type="radio" name="inst_chk_drenaje" value="B" checked><span>OK</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_drenaje" value="R"><span>R</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_drenaje" value="M"><span>M</span></label>
@@ -627,13 +646,13 @@
               </div>
 
               <!-- Item 5: Circuito Eléctrico y Tierra -->
-              <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <div class="px-4 py-3">
                 <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <span class="font-medium text-sm text-slate-800">5. Conexión Eléctrica, Breaker y Tierra Física</span>
-                    <p class="text-[11px] text-slate-500">Breaker termomagnético normado, cableado ajustado y conexión a tierra física firme.</p>
+                    <span class="font-medium text-sm text-slate-900">5. Conexión Eléctrica, Breaker y Tierra Física</span>
+                    <p class="text-xs text-slate-500">Breaker termomagnético normado, cableado ajustado y conexión a tierra física firme.</p>
                   </div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-1.5 shrink-0">
                     <label class="radio-btn"><input type="radio" name="inst_chk_electrico" value="B" checked><span>OK</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_electrico" value="R"><span>R</span></label>
                     <label class="radio-btn"><input type="radio" name="inst_chk_electrico" value="M"><span>M</span></label>
@@ -647,311 +666,313 @@
       </section>
 
       <!-- 1. UNIDAD EVAPORADORA (INTERIOR) -->
-      <section id="section-evaporadora" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5 flex justify-between items-center">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">1</span>
+      <section id="section-evaporadora" class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">01</span>
             Unidad Evaporadora (Interior)
           </h2>
-          <button type="button" class="btn-bulk-good text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded transition flex items-center gap-1" data-section="evap">
-            ✓ Marcar Todos Bueno (B)
+          <button type="button" class="btn-bulk-good text-xs border border-emerald-700 text-emerald-800 bg-white hover:bg-emerald-50 px-3 py-1 rounded-md font-medium transition flex items-center gap-1.5" data-section="evap">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            Marcar todos Bueno (B)
           </button>
         </div>
 
-        <div class="p-5 space-y-4">
-          <!-- Item Helper function rendered items -->
-          <div id="section-evap-container" class="space-y-4">
+        <div>
+          <div id="section-evap-container" class="divide-y divide-slate-200">
             <!-- Inspection Item 1 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.1 Inspección general y limpieza de gabinete externo</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.1 Inspección general y limpieza de gabinete externo</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_gabinete" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_gabinete" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_gabinete" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_gabinete" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_gabinete_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_gabinete_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 2 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.2 Limpieza y desinfección de filtros de aire</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.2 Limpieza y desinfección de filtros de aire</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_filtros" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_filtros" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_filtros" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_filtros" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_filtros_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_filtros_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 3 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.3 Limpieza y serpentín evaporador (aletas de aluminio)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.3 Limpieza y serpentín evaporador (aletas de aluminio)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_serpentin" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_serpentin" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_serpentin" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_serpentin" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_serpentin_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_serpentin_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 4 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.4 Limpieza de bandeja de condensados y aplicación de pastillas biocidas</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.4 Limpieza de bandeja de condensados y aplicación de pastillas biocidas</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_bandeja" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_bandeja" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_bandeja" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_bandeja" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_bandeja_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_bandeja_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 5 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.5 Comprobación de flujo y drenaje libre de obstrucciones</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.5 Comprobación de flujo y drenaje libre de obstrucciones</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_drenaje" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_drenaje" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_drenaje" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_drenaje" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_drenaje_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_drenaje_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 6 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.6 Inspección y limpieza de turbina / ventilador tangencial</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.6 Inspección y limpieza de turbina / ventilador tangencial</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_turbina" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_turbina" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_turbina" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_turbina" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_turbina_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_turbina_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 7 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.7 Revisión de motor de ventilación y rodajes (ruidos/vibración)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.7 Revisión de motor de ventilación y rodajes (ruidos/vibración)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_motor" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_motor" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_motor" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_motor" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_motor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_motor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 8 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.8 Revisión de persianas de flujo de aire (swing) y motor paso a paso</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.8 Revisión de persianas de flujo de aire (swing) y motor paso a paso</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_persianas" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_persianas" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_persianas" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_persianas" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_persianas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_persianas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 9 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">1.9 Verificación de conexiones eléctricas internas y termistores</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">1.9 Verificación de conexiones eléctricas internas y termistores</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="evap_conexiones" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_conexiones" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_conexiones" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="evap_conexiones" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="evap_conexiones_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="evap_conexiones_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
           </div>
         </div>
       </section>
 
       <!-- 2. UNIDAD CONDENSADORA (EXTERIOR) -->
-      <section id="section-condensadora" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5 flex justify-between items-center">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">2</span>
+      <section id="section-condensadora" class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">02</span>
             Unidad Condensadora (Exterior)
           </h2>
-          <button type="button" class="btn-bulk-good text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded transition flex items-center gap-1" data-section="cond">
-            ✓ Marcar Todos Bueno (B)
+          <button type="button" class="btn-bulk-good text-xs border border-emerald-700 text-emerald-800 bg-white hover:bg-emerald-50 px-3 py-1 rounded-md font-medium transition flex items-center gap-1.5" data-section="cond">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            Marcar todos Bueno (B)
           </button>
         </div>
 
-        <div class="p-5 space-y-4">
-          <div id="section-cond-container" class="space-y-4">
+        <div>
+          <div id="section-cond-container" class="divide-y divide-slate-200">
             <!-- Item 1 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.1 Limpieza de serpentín condensador con desincrustante / agua a presión</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.1 Limpieza de serpentín condensador con desincrustante / agua a presión</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_serpentin" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_serpentin" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_serpentin" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_serpentin" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_serpentin_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_serpentin_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 2 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.2 Peinado y alineación de aletas de aluminio dañadas</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.2 Peinado y alineación de aletas de aluminio dañadas</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_aletas" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aletas" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aletas" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aletas" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_aletas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_aletas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 3 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.3 Inspección de aspas de ventilador exterior y balanceo</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.3 Inspección de aspas de ventilador exterior y balanceo</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_aspas" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aspas" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aspas" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aspas" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_aspas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_aspas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 4 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.4 Verificación de motor de ventilador y rodamientos</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.4 Verificación de motor de ventilador y rodamientos</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_motor" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_motor" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_motor" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_motor" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_motor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_motor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 5 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.5 Inspección del compresor (ruido, amortiguadores antivibración)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.5 Inspección del compresor (ruido, amortiguadores antivibración)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_compresor" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_compresor" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_compresor" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_compresor" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_compresor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_compresor_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 6 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.6 Revisión de aislamiento térmico de tuberías de refrigeración (Armaflex)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.6 Revisión de aislamiento térmico de tuberías de refrigeración (Armaflex)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_aislamiento" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aislamiento" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aislamiento" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_aislamiento" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_aislamiento_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_aislamiento_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 7 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.7 Detección visual / electrónica de fugas de refrigerante y aceite</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.7 Detección visual / electrónica de fugas de refrigerante y aceite</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_fugas" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_fugas" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_fugas" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_fugas" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_fugas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_fugas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 8 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">2.8 Inspección de soportes, bases de condensadora y anclajes</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">2.8 Inspección de soportes, bases de condensadora y anclajes</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="cond_soportes" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_soportes" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_soportes" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="cond_soportes" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="cond_soportes_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="cond_soportes_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
           </div>
         </div>
       </section>
 
       <!-- 3. SISTEMA ELÉCTRICO Y ELECTRÓNICO -->
-      <section id="section-electrico" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5 flex justify-between items-center">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">3</span>
+      <section id="section-electrico" class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3 flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">03</span>
             Sistema Eléctrico y Electrónico
           </h2>
-          <button type="button" class="btn-bulk-good text-xs bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1 rounded transition flex items-center gap-1" data-section="elec">
-            ✓ Marcar Todos Bueno (B)
+          <button type="button" class="btn-bulk-good text-xs border border-emerald-700 text-emerald-800 bg-white hover:bg-emerald-50 px-3 py-1 rounded-md font-medium transition flex items-center gap-1.5" data-section="elec">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path></svg>
+            Marcar todos Bueno (B)
           </button>
         </div>
 
-        <div class="p-5 space-y-4">
-          <div id="section-elec-container" class="space-y-4">
+        <div>
+          <div id="section-elec-container" class="divide-y divide-slate-200">
             <!-- Item 1 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">3.1 Reajuste de bornes y bornas de conexión en tablillas / contactores</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">3.1 Reajuste de bornes y bornas de conexión en tablillas / contactores</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="elec_bornes" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_bornes" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_bornes" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_bornes" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="elec_bornes_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="elec_bornes_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 2 (Special Capacitor measurements) -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">3.2 Inspección de capacitores de arranque/marcha (medición de µF)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">3.2 Inspección de capacitores de arranque/marcha (medición de µF)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="elec_capacitores" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_capacitores" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_capacitores" value="M"><span>M</span></label>
@@ -960,155 +981,155 @@
               </div>
 
               <!-- Capacitor fields -->
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-2 bg-white p-2.5 rounded border border-slate-200">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 my-2 bg-slate-50 p-2.5 rounded-md border border-slate-200">
                 <div class="flex items-center gap-2">
                   <label class="text-xs font-semibold text-slate-600 whitespace-nowrap">Capacitor Comp:</label>
-                  <input type="text" name="elec_cap_comp" placeholder="Ej. 35" class="w-full px-2.5 py-1 border border-slate-300 rounded text-xs">
-                  <span class="text-xs text-slate-500">µF</span>
+                  <input type="text" name="elec_cap_comp" placeholder="Ej. 35" class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-mono">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">µF</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <label class="text-xs font-semibold text-slate-600 whitespace-nowrap">Capacitor Vent:</label>
-                  <input type="text" name="elec_cap_vent" placeholder="Ej. 5" class="w-full px-2.5 py-1 border border-slate-300 rounded text-xs">
-                  <span class="text-xs text-slate-500">µF</span>
+                  <input type="text" name="elec_cap_vent" placeholder="Ej. 5" class="w-full px-2.5 py-1 bg-white border border-slate-300 rounded text-xs font-mono">
+                  <span class="text-xs font-mono text-slate-500 whitespace-nowrap">µF</span>
                 </div>
               </div>
-              <input type="text" name="elec_capacitores_obs" placeholder="Observaciones adicionales..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="elec_capacitores_obs" placeholder="Observaciones adicionales..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 3 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">3.3 Inspección de tarjetas electrónicas (placas PCB) e indicadores de error</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">3.3 Inspección de tarjetas electrónicas (placas PCB) e indicadores de error</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="elec_tarjetas" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tarjetas" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tarjetas" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tarjetas" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="elec_tarjetas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="elec_tarjetas_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 4 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">3.4 Inspección de protecciones eléctricas (termomagnética, diferencial)</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">3.4 Inspección de protecciones eléctricas (termomagnética, diferencial)</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="elec_protecciones" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_protecciones" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_protecciones" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_protecciones" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="elec_protecciones_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="elec_protecciones_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
 
             <!-- Item 5 -->
-            <div class="p-3.5 bg-slate-50 rounded-lg border border-slate-200">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
-                <span class="font-medium text-sm text-slate-800">3.5 Verificación de conexión a tierra física</span>
-                <div class="flex items-center gap-2">
+            <div class="px-5 py-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-2">
+                <span class="font-medium text-sm text-slate-900">3.5 Verificación de conexión a tierra física</span>
+                <div class="flex items-center gap-1.5 shrink-0">
                   <label class="radio-btn"><input type="radio" name="elec_tierra" value="B"><span>B</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tierra" value="R"><span>R</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tierra" value="M"><span>M</span></label>
                   <label class="radio-btn"><input type="radio" name="elec_tierra" value="N/A"><span>N/A</span></label>
                 </div>
               </div>
-              <input type="text" name="elec_tierra_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs focus:ring-1 focus:ring-blue-500">
+              <input type="text" name="elec_tierra_obs" placeholder="Observaciones / Mediciones..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-md text-xs focus:bg-white focus:ring-1 focus:ring-blue-500">
             </div>
           </div>
         </div>
       </section>
 
       <!-- 4. PRUEBAS OPERATIVAS Y MEDICIONES TÉCNICAS -->
-      <section id="section-mediciones" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">4</span>
+      <section id="section-mediciones" class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">04</span>
             Pruebas Operativas y Mediciones Técnicas
           </h2>
         </div>
 
-        <div class="p-5 overflow-x-auto">
+        <div class="overflow-x-auto">
           <table class="w-full text-left text-sm min-w-[600px]">
-            <thead class="bg-slate-100 text-slate-700 font-semibold text-xs border-b border-slate-200">
+            <thead class="bg-slate-50 text-slate-600 font-semibold text-xs border-b border-slate-200">
               <tr>
-                <th class="py-2.5 px-3">Parámetro de Medición</th>
+                <th class="py-2.5 px-5">Parámetro de Medición</th>
                 <th class="py-2.5 px-3 w-56">Valor Medido</th>
-                <th class="py-2.5 px-3">Rango de Referencia / Estado</th>
+                <th class="py-2.5 px-5">Rango de Referencia / Estado</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 text-xs">
               <!-- Row 1 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Voltaje en vacío / bajo carga (V)</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Voltaje en vacío / bajo carga (V)</td>
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="med_voltaje" placeholder="220" class="w-28 px-2.5 py-1 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="text-slate-500 whitespace-nowrap font-medium">V AC</span>
+                    <input type="text" name="med_voltaje" placeholder="220" class="w-28 px-2.5 py-1 border border-slate-300 rounded font-mono focus:ring-2 focus:ring-blue-500">
+                    <span class="text-slate-500 whitespace-nowrap font-mono font-medium">V AC</span>
                   </div>
                 </td>
-                <td class="py-3 px-3 text-slate-500">Nominal ±10% (ej. 208-230V / 115V)</td>
+                <td class="py-3 px-5 text-slate-500">Nominal ±10% (ej. 208-230V / 115V)</td>
               </tr>
               <!-- Row 2 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Corriente de trabajo del compresor (A)</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Corriente de trabajo del compresor (A)</td>
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="med_corriente_comp" placeholder="8.5" class="w-28 px-2.5 py-1 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="text-slate-500 whitespace-nowrap font-medium">A</span>
+                    <input type="text" name="med_corriente_comp" placeholder="8.5" class="w-28 px-2.5 py-1 border border-slate-300 rounded font-mono focus:ring-2 focus:ring-blue-500">
+                    <span class="text-slate-500 whitespace-nowrap font-mono font-medium">A</span>
                   </div>
                 </td>
-                <td class="py-3 px-3 text-slate-500">RLA Nominal según placa de datos</td>
+                <td class="py-3 px-5 text-slate-500">RLA Nominal según placa de datos</td>
               </tr>
               <!-- Row 3 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Corriente del motor ventilador exterior (A)</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Corriente del motor ventilador exterior (A)</td>
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="med_corriente_vent" placeholder="0.8" class="w-28 px-2.5 py-1 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="text-slate-500 whitespace-nowrap font-medium">A</span>
+                    <input type="text" name="med_corriente_vent" placeholder="0.8" class="w-28 px-2.5 py-1 border border-slate-300 rounded font-mono focus:ring-2 focus:ring-blue-500">
+                    <span class="text-slate-500 whitespace-nowrap font-mono font-medium">A</span>
                   </div>
                 </td>
-                <td class="py-3 px-3 text-slate-500">FLA Nominal según placa de datos</td>
+                <td class="py-3 px-5 text-slate-500">FLA Nominal según placa de datos</td>
               </tr>
               <!-- Row 4 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Presión de baja (Succión) (PSI)</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Presión de baja (Succión) (PSI)</td>
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="med_presion_baja" placeholder="120" class="w-28 px-2.5 py-1 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="text-slate-500 whitespace-nowrap font-medium">PSI</span>
+                    <input type="text" name="med_presion_baja" placeholder="120" class="w-28 px-2.5 py-1 border border-slate-300 rounded font-mono focus:ring-2 focus:ring-blue-500">
+                    <span class="text-slate-500 whitespace-nowrap font-mono font-medium">PSI</span>
                   </div>
                 </td>
-                <td class="py-3 px-3 text-slate-500">R-410A: ~110-130 PSI / R-22: ~60-70 PSI</td>
+                <td class="py-3 px-5 text-slate-500">R-410A: ~110-130 PSI / R-22: ~60-70 PSI</td>
               </tr>
               <!-- Row 5 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Presión de alta (Descarga) (PSI)</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Presión de alta (Descarga) (PSI)</td>
                 <td class="py-3 px-3">
                   <div class="flex items-center gap-1.5">
-                    <input type="text" name="med_presion_alta" placeholder="320" class="w-28 px-2.5 py-1 border border-slate-300 rounded focus:ring-2 focus:ring-blue-500">
-                    <span class="text-slate-500 whitespace-nowrap font-medium">PSI</span>
+                    <input type="text" name="med_presion_alta" placeholder="320" class="w-28 px-2.5 py-1 border border-slate-300 rounded font-mono focus:ring-2 focus:ring-blue-500">
+                    <span class="text-slate-500 whitespace-nowrap font-mono font-medium">PSI</span>
                   </div>
                 </td>
-                <td class="py-3 px-3 text-slate-500">Según temperatura ambiente y refrigerante</td>
+                <td class="py-3 px-5 text-slate-500">Según temperatura ambiente y refrigerante</td>
               </tr>
 
               <!-- Row 9 -->
               <tr>
-                <td class="py-3 px-3 font-medium">Prueba de control remoto y modos de operación</td>
+                <td class="py-3 px-5 font-medium text-slate-900">Prueba de control remoto y modos de operación</td>
                 <td class="py-3 px-3">
                   <select name="med_control_remoto" class="w-48 px-2.5 py-1.5 border border-slate-300 rounded text-xs bg-white focus:ring-2 focus:ring-blue-500">
                     <option value="" disabled selected>Seleccionar...</option>
-                    <option value="Correcto">✓ Correcto</option>
-                    <option value="Reemplazar Baterías">⚠️ Reemplazar Baterías</option>
-                    <option value="Falla en Control">❌ Falla en Control</option>
-                    <option value="Sin Control">🚫 Sin Control</option>
+                    <option value="Correcto">Correcto</option>
+                    <option value="Reemplazar Baterías">Reemplazar Baterías</option>
+                    <option value="Falla en Control">Falla en Control</option>
+                    <option value="Sin Control">Sin Control</option>
                     <option value="N/A">N/A</option>
                   </select>
                 </td>
-                <td class="py-3 px-3 text-slate-500">Comprobación de Cool, Heat, Fan, Dry</td>
+                <td class="py-3 px-5 text-slate-500">Comprobación de Cool, Heat, Fan, Dry</td>
               </tr>
             </tbody>
           </table>
@@ -1116,55 +1137,55 @@
       </section>
 
       <!-- 5. DIAGNÓSTICO Y OBSERVACIONES FINALES -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">5</span>
+      <section class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">05</span>
             Diagnóstico y Observaciones Finales
           </h2>
         </div>
 
         <div class="p-5">
-          <label class="block text-xs font-semibold text-slate-600 mb-2">
-            Describa cualquier trabajo correctivo adicional realizado, anomalías detectadas o recomendaciones de reparación/repuestos necesarios:
+          <label class="block text-xs font-semibold text-slate-600 mb-2" for="observaciones_finales">
+            Describa trabajos correctivos adicionales, anomalías detectadas o recomendaciones de reparación:
           </label>
-          <textarea id="observaciones_finales" name="observaciones_finales" rows="4" placeholder="Ej. Se realizó limpieza general y desinfección profunda. Se recomienda cambio de capacitor de ventilador en la próxima revisión." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500"></textarea>
+          <textarea id="observaciones_finales" name="observaciones_finales" rows="4" placeholder="Ej. Se realizó limpieza general y desinfección profunda. Se recomienda cambio de capacitor de ventilador en la próxima revisión." class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
       </section>
 
       <!-- 6. FIRMAS DIGITALES DE CONFORMIDAD -->
-      <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-800 text-white px-5 py-3.5">
-          <h2 class="font-semibold text-base flex items-center gap-2">
-            <span class="bg-blue-600 text-white text-xs px-2 py-0.5 rounded-full font-bold">6</span>
+      <section class="bg-white rounded-lg border border-[#D5DCE4] overflow-hidden">
+        <div class="bg-slate-50 border-b border-slate-200 border-l-4 border-l-[#0B57D0] px-5 py-3">
+          <h2 class="font-semibold text-sm sm:text-base text-slate-900 flex items-center gap-2">
+            <span class="font-mono text-xs text-slate-500">06</span>
             Firmas de Conformidad
           </h2>
         </div>
 
-        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="p-5 grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Firma Técnico -->
-          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
-            <h3 class="text-sm font-semibold text-slate-700 mb-2">Firma del Técnico Responsable</h3>
+          <div class="border border-slate-200 rounded-md p-4 bg-slate-50">
+            <h3 class="text-xs font-semibold text-slate-800 mb-2">Firma del Técnico Responsable</h3>
             <div class="mb-3">
-              <label class="block text-xs text-slate-500 mb-1">Nombre del Técnico:</label>
-              <input type="text" id="nombre_tecnico_firma" name="nombre_tecnico_firma" placeholder="Nombre completo" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+              <label class="block text-xs text-slate-500 mb-1" for="nombre_tecnico_firma">Nombre del Técnico:</label>
+              <input type="text" id="nombre_tecnico_firma" name="nombre_tecnico_firma" placeholder="Nombre completo" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs">
             </div>
-            <div class="signature-pad-container bg-white border border-slate-300 rounded-lg overflow-hidden relative">
+            <div class="signature-pad-container bg-white border border-slate-300 rounded-md overflow-hidden relative">
               <canvas id="canvas-tecnico" width="400" height="150" class="w-full h-36 touch-none cursor-crosshair"></canvas>
-              <button type="button" class="btn-clear-canvas absolute top-2 right-2 text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded shadow-sm" data-target="canvas-tecnico">Limpiar</button>
+              <button type="button" class="btn-clear-canvas absolute top-2 right-2 text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 rounded" data-target="canvas-tecnico">Limpiar</button>
             </div>
           </div>
 
           <!-- Firma Cliente -->
-          <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
-            <h3 class="text-sm font-semibold text-slate-700 mb-2">Firma del Cliente / Conformidad</h3>
+          <div class="border border-slate-200 rounded-md p-4 bg-slate-50">
+            <h3 class="text-xs font-semibold text-slate-800 mb-2">Firma del Cliente / Conformidad</h3>
             <div class="mb-3">
-              <label class="block text-xs text-slate-500 mb-1">Nombre del Cliente:</label>
-              <input type="text" id="nombre_cliente_firma" name="nombre_cliente_firma" placeholder="Nombre del representante" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded text-xs">
+              <label class="block text-xs text-slate-500 mb-1" for="nombre_cliente_firma">Nombre del Cliente:</label>
+              <input type="text" id="nombre_cliente_firma" name="nombre_cliente_firma" placeholder="Nombre del representante" class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-md text-xs">
             </div>
-            <div class="signature-pad-container bg-white border border-slate-300 rounded-lg overflow-hidden relative">
+            <div class="signature-pad-container bg-white border border-slate-300 rounded-md overflow-hidden relative">
               <canvas id="canvas-cliente" width="400" height="150" class="w-full h-36 touch-none cursor-crosshair"></canvas>
-              <button type="button" class="btn-clear-canvas absolute top-2 right-2 text-[10px] bg-slate-200 hover:bg-slate-300 text-slate-700 px-2 py-1 rounded shadow-sm" data-target="canvas-cliente">Limpiar</button>
+              <button type="button" class="btn-clear-canvas absolute top-2 right-2 text-[11px] bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 px-2 py-0.5 rounded" data-target="canvas-cliente">Limpiar</button>
             </div>
           </div>
         </div>
@@ -1172,14 +1193,14 @@
 
       <!-- SUBMIT BUTTON BAR -->
       <div class="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 pt-2">
-        <button type="button" id="btn-reset" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 text-slate-600 rounded-xl hover:bg-slate-100 font-medium text-sm transition text-center">
+        <button type="button" id="btn-reset" class="w-full sm:w-auto px-5 py-2.5 border border-slate-300 bg-white text-slate-700 rounded-md hover:bg-slate-50 font-medium text-sm transition text-center">
           Limpiar Formulario
         </button>
-        <button type="submit" id="btn-submit" class="w-full sm:w-auto px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-md hover:shadow-lg transition flex items-center justify-center gap-2 text-sm whitespace-nowrap">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"></path>
+        <button type="submit" id="btn-submit" class="w-full sm:w-auto px-6 py-2.5 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md transition flex items-center justify-center gap-2 text-sm whitespace-nowrap">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
           </svg>
-          Guardar
+          Guardar Orden
         </button>
       </div>
 
@@ -1188,80 +1209,90 @@
   </main>
 
   <!-- MODAL DE PROCESANDO / EXITO / ERROR -->
-  <div id="modal-status" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+  <div id="modal-status" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-sm w-full shadow-xl overflow-hidden">
       <!-- Loading State -->
-      <div id="modal-loading" class="space-y-4">
-        <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-600 border-t-transparent"></div>
-        <h3 class="text-base font-semibold text-slate-800">Guardando Registro...</h3>
-        <p class="text-xs text-slate-500">Enviando datos de forma segura a Google Sheets...</p>
+      <div id="modal-loading" class="p-6 text-center space-y-3 border-t-4 border-t-[#0B57D0]">
+        <div class="inline-block animate-spin rounded-full h-10 w-10 border-[3px] border-[#0B57D0] border-t-transparent"></div>
+        <h3 class="text-base font-semibold text-slate-900">Guardando registro...</h3>
+        <p class="text-xs text-slate-500">Enviando datos de forma segura a Google Sheets.</p>
       </div>
 
       <!-- Success State -->
-      <div id="modal-success" class="space-y-4 hidden">
-        <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path>
-          </svg>
+      <div id="modal-success" class="p-6 space-y-4 hidden border-t-4 border-t-[#0D7A5F]">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-emerald-50 text-[#0D7A5F] border border-emerald-200 rounded-md flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">Registro guardado</h3>
+            <p class="text-xs text-slate-600 mt-0.5">El reporte técnico se almacenó correctamente en Google Sheets.</p>
+          </div>
         </div>
-        <h3 class="text-lg font-bold text-slate-800">¡Registro Exitoso!</h3>
-        <p class="text-xs text-slate-600">El reporte técnico ha sido guardado correctamente en Google Sheets.</p>
         
-        <div id="success-summary-box" class="bg-slate-50 p-3 rounded-lg border border-slate-200 text-left text-xs space-y-1.5">
+        <div id="success-summary-box" class="bg-slate-50 p-3 rounded-md border border-slate-200 text-xs space-y-1.5">
           <div class="flex justify-between">
             <span class="text-slate-500">Orden:</span>
-            <span id="summary-ot" class="font-bold text-blue-600">--</span>
+            <span id="summary-ot" class="font-mono font-semibold text-[#0B57D0]">--</span>
           </div>
           <div class="flex justify-between">
             <span class="text-slate-500">Cliente:</span>
-            <span id="summary-cliente" class="font-medium text-slate-800">--</span>
+            <span id="summary-cliente" class="font-medium text-slate-900">--</span>
           </div>
         </div>
 
         <div class="flex flex-col gap-2 pt-1">
-          <button type="button" id="btn-success-view-history" class="w-full py-2.5 bg-blue-600 text-white font-medium rounded-lg text-xs hover:bg-blue-700 transition flex items-center justify-center gap-1.5 shadow-sm">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          <button type="button" id="btn-success-view-history" class="w-full py-2.5 bg-[#0B57D0] text-white font-medium rounded-md text-xs hover:bg-blue-700 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
             </svg>
-            📋 Ver Registro en el Historial
+            Ver registro en el historial
           </button>
-          <button type="button" id="btn-close-success" class="w-full py-2 bg-slate-100 text-slate-700 font-medium rounded-lg text-xs hover:bg-slate-200 transition">
-            ➕ Crear Nueva Orden
+          <button type="button" id="btn-close-success" class="w-full py-2 border border-slate-300 bg-white text-slate-700 font-medium rounded-md text-xs hover:bg-slate-50 transition">
+            Crear nueva orden
           </button>
         </div>
       </div>
 
       <!-- Error State -->
-      <div id="modal-error" class="space-y-4 hidden">
-        <div class="w-14 h-14 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto">
-          <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
+      <div id="modal-error" class="p-6 space-y-4 hidden border-t-4 border-t-[#B91C1C]">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 bg-rose-50 text-[#B91C1C] border border-rose-200 rounded-md flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </div>
+          <div>
+            <h3 class="text-base font-semibold text-slate-900">Error al enviar</h3>
+            <p id="error-message-text" class="text-xs text-slate-600 mt-0.5">No se pudo conectar con Google Sheets. Por favor revisa la URL en app.js.</p>
+          </div>
         </div>
-        <h3 class="text-lg font-bold text-slate-800">Error al Enviar</h3>
-        <p id="error-message-text" class="text-xs text-slate-600">No se pudo conectar con Google Sheets. Por favor revisa la URL en app.js.</p>
-        <button type="button" id="btn-close-error" class="w-full py-2.5 bg-slate-700 text-white font-medium rounded-lg text-sm hover:bg-slate-800 transition">
-          Cerrar e Intentar de Nuevo
+        <button type="button" id="btn-close-error" class="w-full py-2.5 bg-slate-900 text-white font-medium rounded-md text-xs hover:bg-slate-800 transition">
+          Cerrar e intentar de nuevo
         </button>
       </div>
     </div>
   </div> <!-- /#modal-status -->
 
   <!-- MODAL DE CONFIRMACIÓN UNIVERSAL -->
-  <div id="modal-universal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
-      <div id="confirm-modal-icon" class="w-14 h-14 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto text-2xl">
-        ❓
+  <div id="modal-universal-confirm" class="fixed inset-0 bg-slate-900/50 z-[100] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] border-t-4 border-t-[#B45309] p-5 max-w-sm w-full shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-modal-icon" class="w-8 h-8 bg-amber-50 text-[#B45309] border border-amber-200 rounded-md flex items-center justify-center shrink-0 text-sm font-mono font-bold">
+          !
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-sm font-semibold text-slate-900">Confirmar acción</h3>
+          <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed">¿Estás seguro de realizar esta operación?</p>
+        </div>
       </div>
-      <div>
-        <h3 id="confirm-modal-title" class="text-base font-bold text-slate-800">¿Confirmar Acción?</h3>
-        <p id="confirm-modal-message" class="text-xs text-slate-600 mt-1">¿Estás seguro de realizar esta operación?</p>
-      </div>
-      <div class="flex gap-2 pt-2">
-        <button type="button" id="btn-confirm-cancel" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs hover:bg-slate-200 transition">
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" id="btn-confirm-cancel" class="px-4 py-2 border border-slate-300 bg-white text-slate-700 font-medium rounded-md text-xs hover:bg-slate-50 transition">
           Cancelar
         </button>
-        <button type="button" id="btn-confirm-accept" class="flex-1 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-xs hover:bg-blue-700 transition shadow-md">
+        <button type="button" id="btn-confirm-accept" class="px-4 py-2 bg-[#0B57D0] text-white font-semibold rounded-md text-xs hover:bg-blue-700 transition">
           Aceptar
         </button>
       </div>
@@ -1269,17 +1300,19 @@
   </div>
 
   <!-- MODAL DE ALERTA UNIVERSAL -->
-  <div id="modal-universal-alert" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
-      <div id="alert-modal-icon" class="w-14 h-14 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto text-2xl">
-        ℹ️
+  <div id="modal-universal-alert" class="fixed inset-0 bg-slate-900/50 z-[100] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] border-t-4 border-t-[#0B57D0] p-5 max-w-sm w-full shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="alert-modal-icon" class="w-8 h-8 bg-blue-50 text-[#0B57D0] border border-blue-200 rounded-md flex items-center justify-center shrink-0 text-sm font-mono font-bold">
+          i
+        </div>
+        <div>
+          <h3 id="alert-modal-title" class="text-sm font-semibold text-slate-900">Aviso del sistema</h3>
+          <p id="alert-modal-message" class="text-xs text-slate-600 mt-1 leading-relaxed">Información importante</p>
+        </div>
       </div>
-      <div>
-        <h3 id="alert-modal-title" class="text-base font-bold text-slate-800">Aviso del Sistema</h3>
-        <p id="alert-modal-message" class="text-xs text-slate-600 mt-1">Información importante</p>
-      </div>
-      <div class="pt-2">
-        <button type="button" id="btn-alert-accept" class="w-full py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-xs hover:bg-blue-700 transition shadow-md">
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" id="btn-alert-accept" class="px-5 py-2 bg-[#0B57D0] text-white font-semibold rounded-md text-xs hover:bg-blue-700 transition">
           Aceptar
         </button>
       </div>
@@ -1287,37 +1320,37 @@
   </div>
 
   <!-- MODAL CAMBIAR MI PIN -->
-  <div id="modal-change-pin" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[100] flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">
-          <span class="text-amber-300">🔑</span> Cambiar mi PIN
-        </h3>
-        <button type="button" id="btn-close-change-pin-x" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+  <div id="modal-change-pin" class="fixed inset-0 bg-slate-900/50 z-[100] flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-sm w-full shadow-xl flex flex-col overflow-hidden">
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-slate-900">Cambiar mi PIN</h3>
+        <button type="button" id="btn-close-change-pin-x" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
       </div>
 
-      <div class="p-4 bg-slate-50 border-b border-slate-200">
+      <div class="p-5 bg-slate-50">
         <form id="form-change-own-pin" class="space-y-3.5">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">PIN Actual</label>
-            <input type="password" id="change-pin-current" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-center font-mono tracking-widest bg-white focus:ring-2 focus:ring-blue-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="change-pin-current">PIN actual</label>
+            <input type="password" id="change-pin-current" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm text-center font-mono tracking-[0.4em] bg-white focus:ring-2 focus:ring-blue-500">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nuevo PIN (4 dígitos)</label>
-            <input type="password" id="change-pin-new" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-center font-mono tracking-widest bg-white focus:ring-2 focus:ring-blue-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="change-pin-new">Nuevo PIN (4 dígitos)</label>
+            <input type="password" id="change-pin-new" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm text-center font-mono tracking-[0.4em] bg-white focus:ring-2 focus:ring-blue-500">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Confirmar Nuevo PIN</label>
-            <input type="password" id="change-pin-confirm" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm text-center font-mono tracking-widest bg-white focus:ring-2 focus:ring-blue-500">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="change-pin-confirm">Confirmar nuevo PIN</label>
+            <input type="password" id="change-pin-confirm" maxlength="4" placeholder="••••" required class="w-full px-3 py-2 border border-slate-300 rounded-md text-sm text-center font-mono tracking-[0.4em] bg-white focus:ring-2 focus:ring-blue-500">
           </div>
 
-          <div id="change-pin-error-text" class="text-xs text-rose-600 font-semibold text-center hidden"></div>
+          <div id="change-pin-error-text" class="text-xs text-rose-700 font-medium text-center hidden"></div>
 
-          <div class="flex gap-2 pt-2">
-            <button type="button" id="btn-cancel-change-pin" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-semibold rounded-xl text-xs hover:bg-slate-200 transition">
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="btn-cancel-change-pin" class="px-4 py-2 border border-slate-300 bg-white text-slate-700 font-medium rounded-md text-xs hover:bg-slate-50 transition">
               Cancelar
             </button>
-            <button type="submit" id="btn-submit-change-pin" class="flex-1 py-2.5 bg-blue-600 text-white font-semibold rounded-xl text-xs hover:bg-blue-700 transition shadow-md">
+            <button type="submit" id="btn-submit-change-pin" class="px-4 py-2 bg-[#0B57D0] text-white font-semibold rounded-md text-xs hover:bg-blue-700 transition">
               Actualizar PIN
             </button>
           </div>
@@ -1327,44 +1360,43 @@
   </div>
 
   <!-- MODAL HISTORIAL DE REGISTROS -->
-  <div id="modal-history" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
+  <div id="modal-history" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-4xl w-full max-h-[90vh] shadow-xl flex flex-col overflow-hidden">
       <!-- Header Modal -->
-      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">
-          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-          </svg>
-          Historial de Mantenimientos Registrados
-        </h3>
-        <button type="button" id="btn-close-history" class="text-slate-400 hover:text-white text-xl font-bold p-1">
-          ✕
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Historial de Mantenimientos</h3>
+        <button type="button" id="btn-close-history" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
       <!-- Controls & Search -->
       <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <input type="text" id="history-search" placeholder="🔍 Buscar por N° Orden, Cliente, Técnico..." class="w-full sm:w-80 px-3.5 py-2 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-500 bg-white">
-        <button type="button" id="btn-refresh-history" class="w-full sm:w-auto px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-medium transition flex items-center justify-center gap-1.5">
-          🔄 Actualizar
+        <div class="relative w-full sm:w-80">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input type="text" id="history-search" placeholder="Buscar por N° Orden, Cliente, Técnico..." class="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-md text-xs focus:ring-2 focus:ring-blue-500 bg-white">
+        </div>
+        <button type="button" id="btn-refresh-history" class="w-full sm:w-auto px-3.5 py-2 border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 rounded-md text-xs font-medium transition flex items-center justify-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          Actualizar
         </button>
       </div>
 
       <!-- Body Content -->
       <div class="p-4 overflow-y-auto flex-1">
         <div id="history-loading" class="text-center py-12">
-          <div class="inline-block animate-spin rounded-full h-8 w-8 border-4 border-blue-600 border-t-transparent mb-2"></div>
+          <div class="inline-block animate-spin rounded-full h-8 w-8 border-[3px] border-[#0B57D0] border-t-transparent mb-2"></div>
           <p class="text-xs text-slate-500">Cargando registros desde Google Sheets...</p>
         </div>
 
         <div id="history-empty" class="text-center py-12 hidden">
-          <p class="text-sm font-semibold text-slate-600">No se encontraron registros de mantenimiento.</p>
-          <p class="text-xs text-slate-400 mt-1">Los mantenimientos que guardes aparecerán automáticamente aquí.</p>
+          <p class="text-sm font-semibold text-slate-700">No se encontraron registros de mantenimiento.</p>
+          <p class="text-xs text-slate-500 mt-1">Los mantenimientos que guardes aparecerán automáticamente aquí.</p>
         </div>
 
         <div id="history-table-container" class="overflow-x-auto hidden">
           <table class="w-full text-left text-xs">
-            <thead class="hidden sm:table-header-group bg-slate-100 text-slate-700 font-semibold border-b border-slate-200 sticky top-0">
+            <thead class="hidden sm:table-header-group bg-slate-50 text-slate-600 font-semibold border-b border-slate-200 sticky top-0">
               <tr>
                 <th class="py-2.5 px-3">Fecha</th>
                 <th class="py-2.5 px-3">N° Orden</th>
@@ -1386,18 +1418,15 @@
   </div>
 
   <!-- MODAL DETALLE COMPLETO DEL REGISTRO (SOLO LECTURA + EDICION) -->
-  <div id="modal-record-detail" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] shadow-2xl flex flex-col overflow-hidden">
+  <div id="modal-record-detail" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-3xl w-full max-h-[92vh] shadow-xl flex flex-col overflow-hidden">
       <!-- Header Modal -->
-      <div class="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">
-          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-          </svg>
+      <div class="bg-white border-b border-slate-200 px-6 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900 flex items-center gap-2">
           <span id="modal-detail-title">Detalle del Reporte de Mantenimiento</span>
         </h3>
-        <button type="button" id="btn-close-detail" class="text-slate-400 hover:text-white text-xl font-bold p-1">
-          ✕
+        <button type="button" id="btn-close-detail" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
@@ -1408,47 +1437,51 @@
 
       <!-- Footer Buttons -->
       <div class="bg-slate-50 border-t border-slate-200 px-6 py-3 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <button type="button" id="btn-print-detail" class="w-full sm:w-auto px-4 py-2 border border-slate-300 text-slate-700 hover:bg-slate-100 rounded-lg font-medium transition flex items-center justify-center gap-1.5">
-          🖨️ Imprimir / Exportar PDF
+        <button type="button" id="btn-print-detail" class="w-full sm:w-auto px-4 py-2 border border-slate-300 bg-white text-slate-700 hover:bg-slate-100 rounded-md font-medium text-xs transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+          Imprimir / Exportar PDF
         </button>
-        <button type="button" id="btn-load-for-edit" class="w-full sm:w-auto px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition flex items-center justify-center gap-1.5 shadow-sm">
-          ✏️ Cargar / Editar en Formulario
+        <button type="button" id="btn-load-for-edit" class="w-full sm:w-auto px-5 py-2 bg-[#0B57D0] hover:bg-blue-700 text-white rounded-md font-semibold text-xs transition flex items-center justify-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
+          Cargar / Editar en Formulario
         </button>
       </div>
     </div>
   </div>
 
   <!-- MODAL GESTION DE CLIENTES -->
-  <div id="modal-clients" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">👥 Gestión de Clientes</h3>
+  <div id="modal-clients" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-3xl w-full max-h-[90vh] shadow-xl flex flex-col overflow-hidden">
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Catálogo de Clientes</h3>
         <div class="flex items-center gap-4">
-          <label class="flex items-center gap-1.5 text-xs text-slate-300 font-normal cursor-pointer select-none">
-            <input type="checkbox" id="show-inactive-clients" class="rounded border-slate-700 text-blue-500 focus:ring-0">
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 font-normal cursor-pointer select-none">
+            <input type="checkbox" id="show-inactive-clients" class="rounded border-slate-300 text-[#0B57D0] focus:ring-0">
             Mostrar inactivos
           </label>
-          <button type="button" id="btn-close-clients" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+          <button type="button" id="btn-close-clients" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
         </div>
       </div>
       <div class="p-4 bg-slate-50 border-b border-slate-200">
-        <form id="form-add-client" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <form id="form-add-client" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <input type="hidden" id="edit-client-id" value="">
-          <input type="text" id="new-client-name" placeholder="Nombre / Empresa *" required class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="text" id="new-client-location" placeholder="Ubicación / Dirección *" required class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="text" id="new-client-phone" placeholder="Teléfono" class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="email" id="new-client-email" placeholder="Correo electrónico" class="px-3 py-2 border border-slate-300 rounded-lg">
+          <input type="text" id="new-client-name" placeholder="Nombre / Empresa *" required class="px-3 py-2 bg-white border border-slate-300 rounded-md">
+          <input type="text" id="new-client-location" placeholder="Ubicación / Dirección *" required class="px-3 py-2 bg-white border border-slate-300 rounded-md">
+          <input type="text" id="new-client-phone" placeholder="Teléfono" class="px-3 py-2 bg-white border border-slate-300 rounded-md">
+          <input type="email" id="new-client-email" placeholder="Correo electrónico" class="px-3 py-2 bg-white border border-slate-300 rounded-md">
           <div class="sm:col-span-2 flex items-center justify-end gap-2">
-            <button type="button" id="btn-cancel-edit-client" class="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs hidden">Cancelar edición</button>
-            <button type="submit" id="btn-submit-client" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-sm">
-              ➕ Registrar Cliente
+            <button type="button" id="btn-cancel-edit-client" class="px-3 py-2 text-slate-600 hover:text-slate-900 text-xs hidden">Cancelar edición</button>
+            <button type="submit" id="btn-submit-client" class="px-4 py-2 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md transition">
+              Registrar cliente
             </button>
           </div>
         </form>
       </div>
       <div class="p-4 overflow-y-auto flex-1">
         <table class="w-full text-left text-xs">
-          <thead class="hidden sm:table-header-group bg-slate-100 font-semibold text-slate-700">
+          <thead class="hidden sm:table-header-group bg-slate-50 font-semibold text-slate-600 border-b border-slate-200">
             <tr>
               <th class="py-2 px-3">Nombre / Empresa</th>
               <th class="py-2 px-3">Ubicación</th>
@@ -1466,35 +1499,37 @@
   </div>
 
   <!-- MODAL GESTION DE TECNICOS -->
-  <div id="modal-technicians" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">👨‍🔧 Gestión de Técnicos</h3>
+  <div id="modal-technicians" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-3xl w-full max-h-[90vh] shadow-xl flex flex-col overflow-hidden">
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Catálogo de Técnicos</h3>
         <div class="flex items-center gap-4">
-          <label class="flex items-center gap-1.5 text-xs text-slate-300 font-normal cursor-pointer select-none">
-            <input type="checkbox" id="show-inactive-technicians" class="rounded border-slate-700 text-blue-500 focus:ring-0">
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 font-normal cursor-pointer select-none">
+            <input type="checkbox" id="show-inactive-technicians" class="rounded border-slate-300 text-[#0B57D0] focus:ring-0">
             Mostrar inactivos
           </label>
-          <button type="button" id="btn-close-technicians" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+          <button type="button" id="btn-close-technicians" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
         </div>
       </div>
       <div class="p-4 bg-slate-50 border-b border-slate-200">
-        <form id="form-add-technician" class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <form id="form-add-technician" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
           <input type="hidden" id="edit-tech-id" value="">
-          <input type="text" id="new-tech-name" placeholder="Nombre completo *" required class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="text" id="new-tech-cedula" placeholder="Cédula / ID *" required class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="text" id="new-tech-phone" placeholder="Teléfono" class="px-3 py-2 border border-slate-300 rounded-lg">
+          <input type="text" id="new-tech-name" placeholder="Nombre completo *" required class="px-3 py-2 bg-white border border-slate-300 rounded-md">
+          <input type="text" id="new-tech-cedula" placeholder="Cédula / ID *" required class="px-3 py-2 bg-white border border-slate-300 rounded-md font-mono">
+          <input type="text" id="new-tech-phone" placeholder="Teléfono" class="px-3 py-2 bg-white border border-slate-300 rounded-md">
           <div class="sm:col-span-3 flex items-center justify-end gap-2">
-            <button type="button" id="btn-cancel-edit-tech" class="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs hidden">Cancelar edición</button>
-            <button type="submit" id="btn-submit-tech" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-sm">
-              ➕ Registrar Técnico
+            <button type="button" id="btn-cancel-edit-tech" class="px-3 py-2 text-slate-600 hover:text-slate-900 text-xs hidden">Cancelar edición</button>
+            <button type="submit" id="btn-submit-tech" class="px-4 py-2 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md transition">
+              Registrar técnico
             </button>
           </div>
         </form>
       </div>
       <div class="p-4 overflow-y-auto flex-1">
         <table class="w-full text-left text-xs">
-          <thead class="hidden sm:table-header-group bg-slate-100 font-semibold text-slate-700">
+          <thead class="hidden sm:table-header-group bg-slate-50 font-semibold text-slate-600 border-b border-slate-200">
             <tr>
               <th class="py-2 px-3">Nombre del Técnico</th>
               <th class="py-2 px-3">Cédula / ID</th>
@@ -1512,34 +1547,36 @@
   </div>
 
   <!-- MODAL GESTION DE CATALOGO DE EQUIPOS ("OTROS") -->
-  <div id="modal-equipment-types" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-3.5 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">⚙️ Catálogo de Equipos ("Otros")</h3>
+  <div id="modal-equipment-types" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-3xl w-full max-h-[90vh] shadow-xl flex flex-col overflow-hidden">
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Catálogo de Equipos ("Otros")</h3>
         <div class="flex items-center gap-4">
-          <label class="flex items-center gap-1.5 text-xs text-slate-300 font-normal cursor-pointer select-none">
-            <input type="checkbox" id="show-inactive-equipments" class="rounded border-slate-700 text-blue-500 focus:ring-0">
+          <label class="flex items-center gap-1.5 text-xs text-slate-600 font-normal cursor-pointer select-none">
+            <input type="checkbox" id="show-inactive-equipments" class="rounded border-slate-300 text-[#0B57D0] focus:ring-0">
             Mostrar inactivos
           </label>
-          <button type="button" id="btn-close-equipment-types" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+          <button type="button" id="btn-close-equipment-types" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+          </button>
         </div>
       </div>
       <div class="p-4 bg-slate-50 border-b border-slate-200">
-        <form id="form-add-equipment-type" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+        <form id="form-add-equipment-type" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
           <input type="hidden" id="edit-equipment-id" value="">
-          <input type="text" id="new-equipment-name" placeholder="Nombre Categoría (ej. Máquina de Hielo) *" required class="px-3 py-2 border border-slate-300 rounded-lg">
-          <input type="text" id="new-equipment-desc" placeholder="Descripción / Ejemplo" class="px-3 py-2 border border-slate-300 rounded-lg">
+          <input type="text" id="new-equipment-name" placeholder="Nombre Categoría (ej. Máquina de Hielo) *" required class="px-3 py-2 bg-white border border-slate-300 rounded-md">
+          <input type="text" id="new-equipment-desc" placeholder="Descripción / Ejemplo" class="px-3 py-2 bg-white border border-slate-300 rounded-md">
           <div class="sm:col-span-2 flex items-center justify-end gap-2">
-            <button type="button" id="btn-cancel-edit-equipment" class="px-3 py-2 text-slate-500 hover:text-slate-700 text-xs hidden">Cancelar edición</button>
-            <button type="submit" id="btn-submit-equipment" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition shadow-sm">
-              ➕ Agregar al Catálogo
+            <button type="button" id="btn-cancel-edit-equipment" class="px-3 py-2 text-slate-600 hover:text-slate-900 text-xs hidden">Cancelar edición</button>
+            <button type="submit" id="btn-submit-equipment" class="px-4 py-2 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md transition">
+              Agregar al catálogo
             </button>
           </div>
         </form>
       </div>
       <div class="p-4 overflow-y-auto flex-1">
         <table class="w-full text-left text-xs">
-          <thead class="hidden sm:table-header-group bg-slate-100 font-semibold text-slate-700">
+          <thead class="hidden sm:table-header-group bg-slate-50 font-semibold text-slate-600 border-b border-slate-200">
             <tr>
               <th class="py-2 px-3">Nombre Categoría</th>
               <th class="py-2 px-3">Descripción</th>
@@ -1556,36 +1593,36 @@
   </div>
 
   <!-- MODAL GESTIÓN DE USUARIOS Y PERMISOS (SOLO ADMIN) -->
-  <div id="modal-users" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[90vh] shadow-2xl flex flex-col overflow-hidden">
-      <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-        <h3 class="text-base font-semibold flex items-center gap-2">
-          🔐 Gestión de Usuarios, PINs y Permisos
-        </h3>
-        <button type="button" id="btn-close-users" class="text-slate-400 hover:text-white text-xl font-bold p-1">✕</button>
+  <div id="modal-users" class="fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center hidden p-4">
+    <div class="bg-white rounded-lg border border-[#D5DCE4] max-w-3xl w-full max-h-[90vh] shadow-xl flex flex-col overflow-hidden">
+      <div class="bg-white border-b border-slate-200 px-5 py-3.5 flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Usuarios, PINs y Permisos</h3>
+        <button type="button" id="btn-close-users" class="text-slate-400 hover:text-slate-700 p-1" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
       </div>
 
       <div class="p-4 bg-slate-50 border-b border-slate-200">
         <form id="form-user" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <input type="hidden" id="user-edit-id">
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Nombre Completo:</label>
-            <input type="text" id="user-name" placeholder="Ej. Juan Pérez" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="user-name">Nombre completo:</label>
+            <input type="text" id="user-name" placeholder="Ej. Juan Pérez" required class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-xs bg-white">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">PIN (4 Dígitos):</label>
-            <input type="password" id="user-pin" maxlength="4" placeholder="••••" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-center font-mono">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="user-pin">PIN (4 dígitos):</label>
+            <input type="password" id="user-pin" maxlength="4" placeholder="••••" required class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-xs bg-white text-center font-mono">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-700 mb-1">Rol:</label>
-            <select id="user-role" required class="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white">
+            <label class="block text-xs font-semibold text-slate-700 mb-1" for="user-role">Rol:</label>
+            <select id="user-role" required class="w-full px-3 py-1.5 border border-slate-300 rounded-md text-xs bg-white">
               <option value="Técnico" selected>Técnico</option>
               <option value="Administrador">Administrador</option>
             </select>
           </div>
           <div>
-            <button type="submit" id="btn-save-user" class="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg text-xs transition shadow-sm">
-              💾 Guardar Usuario
+            <button type="submit" id="btn-save-user" class="w-full py-2 bg-[#0B57D0] hover:bg-blue-700 text-white font-semibold rounded-md text-xs transition">
+              Guardar usuario
             </button>
           </div>
         </form>
@@ -1593,7 +1630,7 @@
 
       <div class="p-4 overflow-y-auto flex-1">
         <table class="w-full text-left text-xs">
-          <thead class="hidden sm:table-header-group bg-slate-100 font-semibold text-slate-700 border-b border-slate-200">
+          <thead class="hidden sm:table-header-group bg-slate-50 font-semibold text-slate-600 border-b border-slate-200">
             <tr>
               <th class="py-2 px-3">Nombre</th>
               <th class="py-2 px-3">Rol</th>
@@ -1612,6 +1649,6 @@
 
   <!-- Iframe oculto para procesamiento de envíos sin bloqueos de CORS -->
   <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
-  <script src="app.js?v=115.0"></script>
+  <script src="app.js?v=116.0"></script>
 </body>
 </html>

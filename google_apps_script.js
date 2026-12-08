@@ -1,6 +1,110 @@
 /**
- * GOOGLE APPS SCRIPT - PERSISTENCIA DE CHECKLIST DE AIRE ACONDICIONADO, CLIENTES, TÉCNICOS Y CATÁLOGO DE EQUIPOS
+ * GOOGLE APPS SCRIPT - PERSISTENCIA SEGURA DE CHECKLIST DE AIRE ACONDICIONADO, CLIENTES, TÉCNICOS Y CATÁLOGO DE EQUIPOS
  */
+
+function jsonOut_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getScriptSalt_() {
+  var props = PropertiesService.getScriptProperties();
+  var salt = props.getProperty('APP_PIN_SALT');
+  if (!salt) {
+    salt = Utilities.getUuid() + '-' + new Date().getTime();
+    props.setProperty('APP_PIN_SALT', salt);
+  }
+  return salt;
+}
+
+function hashPin_(pin) {
+  var cleanPin = String(pin || '').trim();
+  var raw = getScriptSalt_() + ':' + cleanPin;
+  var digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, raw, Utilities.Charset.UTF_8);
+  var hex = digest.map(function(b) {
+    var v = (b < 0 ? b + 256 : b).toString(16);
+    return v.length === 1 ? '0' + v : v;
+  }).join('');
+  return 'sha256:' + hex;
+}
+
+function verifyPin_(storedVal, inputPin) {
+  var stored = String(storedVal || '').replace(/^'/, '').trim();
+  var input = String(inputPin || '').trim();
+  if (!input || !stored) return { valid: false, needsMigration: false };
+  if (stored.indexOf('sha256:') === 0) {
+    return { valid: hashPin_(input) === stored, needsMigration: false };
+  }
+  // Migración transparente desde PIN legado en texto plano
+  var normalizedStored = stored.length < 4 && /^\d+$/.test(stored) ? ('0000' + stored).slice(-4) : stored;
+  var normalizedInput = input.length < 4 && /^\d+$/.test(input) ? ('0000' + input).slice(-4) : input;
+  return { valid: normalizedStored === normalizedInput, needsMigration: true };
+}
+
+function isAdminRole_(rol) {
+  return String(rol || '').toLowerCase().indexOf('admin') !== -1;
+}
+
+function createSession_(user) {
+  var props = PropertiesService.getScriptProperties();
+  var token = 'ST-' + Utilities.getUuid();
+  var now = new Date().getTime();
+  var sessionObj = {
+    userId: String(user.id || ''),
+    nombre: String(user.nombre || ''),
+    rol: String(user.rol || 'Técnico'),
+    exp: now + (12 * 60 * 60 * 1000) // 12 horas
+  };
+  props.setProperty('sess_' + token, JSON.stringify(sessionObj));
+  return token;
+}
+
+function getSession_(token) {
+  if (!token) return null;
+  var cleanToken = String(token).trim();
+  if (!cleanToken) return null;
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('sess_' + cleanToken);
+  if (!raw) return null;
+  try {
+    var parsed = JSON.parse(raw);
+    if (!parsed || !parsed.exp || parsed.exp < new Date().getTime()) {
+      props.deleteProperty('sess_' + cleanToken);
+      return null;
+    }
+    return parsed;
+  } catch (e) {
+    return null;
+  }
+}
+
+function requireSession_(token, requireAdmin) {
+  var session = getSession_(token);
+  if (!session) {
+    return { ok: false, error: 'Sesión inválida o expirada. Inicia sesión nuevamente.' };
+  }
+  if (requireAdmin && !isAdminRole_(session.rol)) {
+    return { ok: false, error: 'Permisos insuficientes: se requiere rol Administrador.' };
+  }
+  return { ok: true, session: session };
+}
+
+function sanitizeCell_(val) {
+  if (val === null || val === undefined) return '';
+  if (typeof val === 'number' || val instanceof Date) return val;
+  var s = String(val);
+  if (s.indexOf('data:image/') === 0) return s;
+  if (/^-\d+(\.\d+)?$/.test(s.trim())) return s;
+  if (/^[=+\-@\t\r]/.test(s)) {
+    return "'" + s;
+  }
+  return s;
+}
+
+function matchName_(a, b) {
+  var na = String(a || '').toLowerCase().trim();
+  var nb = String(b || '').toLowerCase().trim();
+  return na && nb && (na === nb || na.indexOf(nb) !== -1 || nb.indexOf(na) !== -1);
+}
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -17,21 +121,88 @@ function doPost(e) {
     } else if (e && e.parameter) {
       data = e.parameter;
     }
-    
+
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var reqToken = data.token || data.sessionToken || (e && e.parameter && (e.parameter.token || e.parameter.sessionToken)) || '';
+
+    // 0. LOGIN EN SERVIDOR CON RATE LIMITING Y HASHING
+    if (data.action === 'login') {
+      var loginUserId = String(data.userId || data.id || '').trim();
+      var loginPin = String(data.pin || '').trim();
+      if (!loginUserId || !loginPin) {
+        return jsonOut_({ result: 'error', error: 'Usuario y PIN son requeridos.' });
+      }
+
+      var cache = CacheService.getScriptCache();
+      var failKey = 'pin_fail_' + loginUserId;
+      var failCount = parseInt(cache.get(failKey) || '0', 10);
+      if (failCount >= 5) {
+        return jsonOut_({ result: 'error', error: 'Demasiados intentos fallidos. Espera 5 minutos antes de reintentar.' });
+      }
+
+      var userSheet = ss.getSheetByName('Usuarios');
+      if (!userSheet) {
+        return jsonOut_({ result: 'error', error: 'No hay usuarios registrados.' });
+      }
+      var rows = userSheet.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) {
+        var rId = String(rows[i][0] || '').trim();
+        var rName = String(rows[i][1] || '').trim();
+        var rEstado = String(rows[i][5] || 'Activo').trim();
+        if (rId === loginUserId || rName === loginUserId) {
+          if (rEstado === 'Inactivo') {
+            return jsonOut_({ result: 'error', error: 'Este usuario está inactivo.' });
+          }
+          var check = verifyPin_(rows[i][2], loginPin);
+          if (!check.valid) {
+            cache.put(failKey, String(failCount + 1), 300);
+            return jsonOut_({ result: 'error', error: 'PIN incorrecto.', attemptsRemaining: Math.max(0, 4 - failCount) });
+          }
+          cache.remove(failKey);
+          if (check.needsMigration) {
+            userSheet.getRange(i + 1, 3).setNumberFormat('@').setValue(hashPin_(loginPin));
+          }
+          var userObj = { id: rId || rName, nombre: rName, rol: String(rows[i][3] || 'Técnico').trim() };
+          var newToken = createSession_(userObj);
+          return jsonOut_({ result: 'success', token: newToken, user: userObj });
+        }
+      }
+      return jsonOut_({ result: 'error', error: 'Usuario no encontrado.' });
+    }
+
+    // 0.1 LOGOUT
+    if (data.action === 'logout') {
+      if (reqToken) {
+        PropertiesService.getScriptProperties().deleteProperty('sess_' + String(reqToken).trim());
+      }
+      return jsonOut_({ result: 'success' });
+    }
 
     // 1. Guardar nuevo cliente si action === 'add_cliente'
     if (data.action === 'add_cliente') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var clientSheet = ss.getSheetByName('Clientes') || ss.insertSheet('Clientes');
       initClientSheetIfNeeded(clientSheet);
       var clientId = "CLI-" + (clientSheet.getLastRow() > 0 ? clientSheet.getLastRow() : 1);
-      var creadorVal = data.creadorId || data.creador_id || data.userId || data.creador || "Sistema";
-      clientSheet.appendRow([clientId, data.nombre || "", data.ubicacion || "", data.telefono || "", data.correo || "", "Activo", new Date(), creadorVal]);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": clientId, "creadorId": creadorVal })).setMimeType(ContentService.MimeType.JSON);
+      var creadorVal = auth.session.userId || auth.session.nombre || "Sistema";
+      clientSheet.appendRow([
+        clientId,
+        sanitizeCell_(data.nombre || ""),
+        sanitizeCell_(data.ubicacion || ""),
+        sanitizeCell_(data.telefono || ""),
+        sanitizeCell_(data.correo || ""),
+        "Activo",
+        new Date(),
+        creadorVal
+      ]);
+      return jsonOut_({ "result": "success", "id": clientId, "creadorId": creadorVal });
     }
 
     // 2. Soft-delete / Toggle estado de cliente (Activo <-> Inactivo)
     if (data.action === 'toggle_cliente') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var clientSheet = ss.getSheetByName('Clientes');
       if (clientSheet) {
         var rows = clientSheet.getDataRange().getValues();
@@ -41,15 +212,17 @@ function doPost(e) {
           if (rowId === data.id || rowName === data.nombre || rowName === data.id) {
             var newStatus = data.estado || (rows[i][5] === "Inactivo" ? "Activo" : "Inactivo");
             clientSheet.getRange(i + 1, 6).setValue(newStatus);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId, "estado": newStatus })).setMimeType(ContentService.MimeType.JSON);
+            return jsonOut_({ "result": "success", "id": rowId, "estado": newStatus });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Cliente no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Cliente no encontrado" });
     }
 
     // 2.1 Editar datos de cliente
     if (data.action === 'edit_cliente') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var clientSheet = ss.getSheetByName('Clientes');
       if (clientSheet) {
         initClientSheetIfNeeded(clientSheet);
@@ -58,33 +231,32 @@ function doPost(e) {
           var rowId = (rows[i][0] || "").toString().trim();
           var rowName = (rows[i][1] || "").toString().trim();
           if (rowId === data.id || rowName === data.id || rowName === data.nombreOld) {
-            if (data.nombre) clientSheet.getRange(i + 1, 2).setValue(data.nombre);
-            if (data.ubicacion !== undefined) clientSheet.getRange(i + 1, 3).setValue(data.ubicacion);
-            if (data.telefono !== undefined) clientSheet.getRange(i + 1, 4).setValue(data.telefono);
-            if (data.correo !== undefined) clientSheet.getRange(i + 1, 5).setValue(data.correo);
-            if (data.creadorId !== undefined) clientSheet.getRange(i + 1, 8).setValue(data.creadorId);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId })).setMimeType(ContentService.MimeType.JSON);
+            if (data.nombre) clientSheet.getRange(i + 1, 2).setValue(sanitizeCell_(data.nombre));
+            if (data.ubicacion !== undefined) clientSheet.getRange(i + 1, 3).setValue(sanitizeCell_(data.ubicacion));
+            if (data.telefono !== undefined) clientSheet.getRange(i + 1, 4).setValue(sanitizeCell_(data.telefono));
+            if (data.correo !== undefined) clientSheet.getRange(i + 1, 5).setValue(sanitizeCell_(data.correo));
+            return jsonOut_({ "result": "success", "id": rowId });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Cliente no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Cliente no encontrado" });
     }
 
     // 3. Guardar nuevo técnico si action === 'add_tecnico'
     if (data.action === 'add_tecnico') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var tecSheet = ss.getSheetByName('Técnicos') || ss.insertSheet('Técnicos');
-      if (tecSheet.getLastRow() === 0) {
-        tecSheet.appendRow(["ID", "Nombre del Técnico", "Cédula / ID", "Teléfono", "Estado", "Fecha Registro"]);
-        tecSheet.getRange(1, 1, 1, 6).setFontWeight("bold").setBackground("#e2e8f0");
-        tecSheet.setFrozenRows(1);
-      }
+      initTechnicianSheetIfNeeded(tecSheet);
       var tecId = "TEC-" + (tecSheet.getLastRow() > 0 ? tecSheet.getLastRow() : 1);
-      tecSheet.appendRow([tecId, data.nombre || "", data.cedula || "", data.telefono || "", "Activo", new Date()]);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": tecId })).setMimeType(ContentService.MimeType.JSON);
+      tecSheet.appendRow([tecId, sanitizeCell_(data.nombre || ""), sanitizeCell_(data.cedula || ""), sanitizeCell_(data.telefono || ""), "Activo", new Date()]);
+      return jsonOut_({ "result": "success", "id": tecId });
     }
 
     // 4. Soft-delete / Toggle estado de técnico (Activo <-> Inactivo)
     if (data.action === 'toggle_tecnico') {
+      var auth = requireSession_(reqToken, true);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var tecSheet = ss.getSheetByName('Técnicos');
       if (tecSheet) {
         var rows = tecSheet.getDataRange().getValues();
@@ -94,15 +266,17 @@ function doPost(e) {
           if (rowId === data.id || rowName === data.nombre || rowName === data.id) {
             var newStatus = data.estado || (rows[i][4] === "Inactivo" ? "Activo" : "Inactivo");
             tecSheet.getRange(i + 1, 5).setValue(newStatus);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId, "estado": newStatus })).setMimeType(ContentService.MimeType.JSON);
+            return jsonOut_({ "result": "success", "id": rowId, "estado": newStatus });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Técnico no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Técnico no encontrado" });
     }
 
     // 4.1 Editar datos de técnico
     if (data.action === 'edit_tecnico') {
+      var auth = requireSession_(reqToken, true);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var tecSheet = ss.getSheetByName('Técnicos');
       if (tecSheet) {
         var rows = tecSheet.getDataRange().getValues();
@@ -110,68 +284,95 @@ function doPost(e) {
           var rowId = (rows[i][0] || "").toString().trim();
           var rowName = (rows[i][1] || "").toString().trim();
           if (rowId === data.id || rowName === data.id || rowName === data.nombreOld) {
-            if (data.nombre) tecSheet.getRange(i + 1, 2).setValue(data.nombre);
-            if (data.cedula !== undefined) tecSheet.getRange(i + 1, 3).setValue(data.cedula);
-            if (data.telefono !== undefined) tecSheet.getRange(i + 1, 4).setValue(data.telefono);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId })).setMimeType(ContentService.MimeType.JSON);
+            if (data.nombre) tecSheet.getRange(i + 1, 2).setValue(sanitizeCell_(data.nombre));
+            if (data.cedula !== undefined) tecSheet.getRange(i + 1, 3).setValue(sanitizeCell_(data.cedula));
+            if (data.telefono !== undefined) tecSheet.getRange(i + 1, 4).setValue(sanitizeCell_(data.telefono));
+            return jsonOut_({ "result": "success", "id": rowId });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Técnico no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Técnico no encontrado" });
     }
 
     // 5. Guardar nuevo tipo de equipo en Catálogo de Equipos
     if (data.action === 'add_equipo') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var eqSheet = ss.getSheetByName('Catálogo de Equipos') || ss.insertSheet('Catálogo de Equipos');
       initEquipmentSheetIfNeeded(eqSheet);
       var eqId = "EQ-" + (eqSheet.getLastRow() > 0 ? eqSheet.getLastRow() : 1);
-      var creadorVal = data.creadorId || data.creador_id || data.creador || "Sistema";
-      eqSheet.appendRow([eqId, data.nombre || "", data.descripcion || "", "Activo", new Date(), creadorVal]);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": eqId, "creador": creadorVal })).setMimeType(ContentService.MimeType.JSON);
+      var creadorVal = auth.session.userId || auth.session.nombre || "Sistema";
+      eqSheet.appendRow([eqId, sanitizeCell_(data.nombre || ""), sanitizeCell_(data.descripcion || ""), "Activo", new Date(), creadorVal]);
+      return jsonOut_({ "result": "success", "id": eqId, "creador": creadorVal });
     }
 
     // 6. Editar tipo de equipo
     if (data.action === 'edit_equipo') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var eqSheet = ss.getSheetByName('Catálogo de Equipos');
       if (eqSheet) {
         var rows = eqSheet.getDataRange().getValues();
         for (var i = 1; i < rows.length; i++) {
           var rowId = (rows[i][0] || "").toString().trim();
           var rowName = (rows[i][1] || "").toString().trim();
+          var rowCreator = (rows[i][5] || "").toString().trim();
           if (rowId === data.id || rowName === data.id || rowName === data.nombreOld) {
-            if (data.nombre) eqSheet.getRange(i + 1, 2).setValue(data.nombre);
-            if (data.descripcion !== undefined) eqSheet.getRange(i + 1, 3).setValue(data.descripcion);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId })).setMimeType(ContentService.MimeType.JSON);
+            if (!isAdminRole_(auth.session.rol) && rowCreator !== auth.session.userId && rowCreator !== auth.session.nombre) {
+              return jsonOut_({ result: 'error', error: 'No autorizado para editar este equipo base.', code: 403 });
+            }
+            if (data.nombre) eqSheet.getRange(i + 1, 2).setValue(sanitizeCell_(data.nombre));
+            if (data.descripcion !== undefined) eqSheet.getRange(i + 1, 3).setValue(sanitizeCell_(data.descripcion));
+            return jsonOut_({ "result": "success", "id": rowId });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Equipo no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Equipo no encontrado" });
     }
 
     // 7. Soft-delete / Toggle estado de equipo (Activo <-> Inactivo)
     if (data.action === 'toggle_equipo') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var eqSheet = ss.getSheetByName('Catálogo de Equipos');
       if (eqSheet) {
         var rows = eqSheet.getDataRange().getValues();
         for (var i = 1; i < rows.length; i++) {
           var rowId = (rows[i][0] || "").toString().trim();
+          var rowCreator = (rows[i][5] || "").toString().trim();
           if (rowId === data.id) {
+            if (!isAdminRole_(auth.session.rol) && rowCreator !== auth.session.userId && rowCreator !== auth.session.nombre) {
+              return jsonOut_({ result: 'error', error: 'No autorizado para modificar este equipo base.', code: 403 });
+            }
             var newStatus = data.estado || (rows[i][3] === "Inactivo" ? "Activo" : "Inactivo");
             eqSheet.getRange(i + 1, 4).setValue(newStatus);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId, "estado": newStatus })).setMimeType(ContentService.MimeType.JSON);
+            return jsonOut_({ "result": "success", "id": rowId, "estado": newStatus });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Equipo no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Equipo no encontrado" });
     }
 
     // 7. Guardar o actualizar Usuario (action === 'add_user')
     if (data.action === 'add_user') {
       var userSheet = ss.getSheetByName('Usuarios') || ss.insertSheet('Usuarios');
       initUserSheetIfNeeded(userSheet);
-      var userId = data.id || ("USR-" + (userSheet.getLastRow() > 0 ? userSheet.getLastRow() : 1));
-      
       var rows = userSheet.getDataRange().getValues();
+      var isInitialBootstrap = rows.length <= 1;
+
+      var assignedRole = data.rol || "Técnico";
+      if (!isInitialBootstrap) {
+        // Si ya existen usuarios, SOLO un Administrador autenticado puede crear/editar usuarios con cualquier rol,
+        // o un registro público nuevo solo puede crear rol 'Técnico' (sin sobreescribir usuarios existentes).
+        var authAdmin = requireSession_(reqToken, true);
+        if (!authAdmin.ok) {
+          assignedRole = "Técnico";
+        }
+      } else {
+        assignedRole = "Administrador";
+      }
+
+      var userId = data.id || ("USR-" + (userSheet.getLastRow() > 0 ? userSheet.getLastRow() : 1));
       var existingRowIndex = -1;
       for (var u = 1; u < rows.length; u++) {
         if ((rows[u][0] || "").toString().trim() === userId || (rows[u][1] || "").toString().trim().toLowerCase() === (data.nombre || "").toString().trim().toLowerCase()) {
@@ -181,17 +382,22 @@ function doPost(e) {
       }
 
       if (existingRowIndex !== -1) {
-        if (data.nombre) userSheet.getRange(existingRowIndex, 2).setValue(data.nombre);
-        if (data.pin) userSheet.getRange(existingRowIndex, 3).setValue(data.pin);
+        var authAdminUpdate = requireSession_(reqToken, true);
+        if (!authAdminUpdate.ok) {
+          return jsonOut_({ result: 'error', error: 'No autorizado para modificar usuarios existentes.', code: 401 });
+        }
+        if (data.nombre) userSheet.getRange(existingRowIndex, 2).setValue(sanitizeCell_(data.nombre));
+        if (data.pin && data.pin !== '••••') userSheet.getRange(existingRowIndex, 3).setNumberFormat('@').setValue(hashPin_(data.pin));
         if (data.rol) userSheet.getRange(existingRowIndex, 4).setValue(data.rol);
         if (data.biometria) userSheet.getRange(existingRowIndex, 5).setValue(data.biometria);
         if (data.estado) userSheet.getRange(existingRowIndex, 6).setValue(data.estado);
       } else {
-        userSheet.appendRow([userId, data.nombre || "", data.pin || "1234", data.rol || "Técnico", data.biometria || "", "Activo", new Date()]);
+        var pinToStore = hashPin_(data.pin || "1234");
+        userSheet.appendRow([userId, sanitizeCell_(data.nombre || ""), pinToStore, assignedRole, data.biometria || "", "Activo", new Date()]);
       }
 
       // Sincronizar automáticamente con la pestaña Técnicos si el rol es Técnico
-      var userRol = (data.rol || (existingRowIndex !== -1 ? userSheet.getRange(existingRowIndex, 4).getValue() : "Técnico")).toString().trim().toLowerCase();
+      var userRol = (assignedRole || "Técnico").toString().trim().toLowerCase();
       var userName = (data.nombre || (existingRowIndex !== -1 ? userSheet.getRange(existingRowIndex, 2).getValue() : "")).toString().trim();
       if (userRol.indexOf('tec') !== -1 && userName) {
         var tecSheet = ss.getSheetByName('Técnicos') || ss.insertSheet('Técnicos');
@@ -208,15 +414,21 @@ function doPost(e) {
         }
         if (!tecExists) {
           var tecId = "TEC-" + (tecSheet.getLastRow() > 0 ? tecSheet.getLastRow() : 1);
-          tecSheet.appendRow([tecId, userName, data.cedula || "", data.telefono || "", data.estado || "Activo", new Date()]);
+          tecSheet.appendRow([tecId, sanitizeCell_(userName), sanitizeCell_(data.cedula || ""), sanitizeCell_(data.telefono || ""), data.estado || "Activo", new Date()]);
         }
       }
 
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": userId, "updated": existingRowIndex !== -1, "created": existingRowIndex === -1 })).setMimeType(ContentService.MimeType.JSON);
+      var responseObj = { "result": "success", "id": userId, "rol": assignedRole, "updated": existingRowIndex !== -1, "created": existingRowIndex === -1 };
+      if (existingRowIndex === -1 && (!reqToken || isInitialBootstrap)) {
+        responseObj.token = createSession_({ id: userId, nombre: userName, rol: assignedRole });
+      }
+      return jsonOut_(responseObj);
     }
 
-    // 7.1 Soft-delete / Toggle estado de usuario
+    // 7.1 Soft-delete / Toggle estado de usuario (SOLO ADMIN)
     if (data.action === 'toggle_user') {
+      var auth = requireSession_(reqToken, true);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var userSheet = ss.getSheetByName('Usuarios');
       if (userSheet) {
         var rows = userSheet.getDataRange().getValues();
@@ -227,7 +439,6 @@ function doPost(e) {
             var newStatus = data.estado || (rows[i][5] === "Inactivo" ? "Activo" : "Inactivo");
             userSheet.getRange(i + 1, 6).setValue(newStatus);
 
-            // Reflejar estado en la hoja Técnicos si existe allí
             var tecSheet = ss.getSheetByName('Técnicos');
             if (tecSheet) {
               var tecRows = tecSheet.getDataRange().getValues();
@@ -239,52 +450,40 @@ function doPost(e) {
               }
             }
 
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId, "estado": newStatus })).setMimeType(ContentService.MimeType.JSON);
+            return jsonOut_({ "result": "success", "id": rowId, "estado": newStatus });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Usuario no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Usuario no encontrado" });
     }
 
-    // 7.2 Registrar Credencial Biométrica (WebAuthn)
+    // 7.2 Registrar Credencial Biométrica (WebAuthn) para el usuario autenticado
     if (data.action === 'register_biometric') {
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
       var userSheet = ss.getSheetByName('Usuarios');
       if (userSheet) {
         var rows = userSheet.getDataRange().getValues();
         for (var i = 1; i < rows.length; i++) {
           var rowId = (rows[i][0] || "").toString().trim();
           var rowName = (rows[i][1] || "").toString().trim();
-          if (rowId === data.id || rowName === data.nombre || rowName === data.id) {
+          if (rowId === auth.session.userId || rowName === auth.session.nombre) {
             userSheet.getRange(i + 1, 5).setValue(data.biometria || "");
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId })).setMimeType(ContentService.MimeType.JSON);
+            return jsonOut_({ "result": "success", "id": rowId });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Usuario no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Usuario no encontrado" });
     }
 
-    // 7.3 Generar Token de Sesión Único
-    if (data.action === 'generate_token') {
-      var userId = (data.userId || data.user_id || data.id || "").toString().trim();
-      if (!userId) {
-        return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "userId requerido" })).setMimeType(ContentService.MimeType.JSON);
-      }
-      var tokenKey = 'session_token_' + userId;
-      var properties = PropertiesService.getUserProperties();
-      var timestamp = new Date().getTime();
-      var newToken = "ST-" + Utilities.getUuid() + "_" + timestamp;
-      properties.setProperty(tokenKey, newToken);
-      properties.setProperty(tokenKey + '_ts', timestamp.toString());
-      properties.setProperty(tokenKey + '_user', userId);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "token": newToken, "expiresIn": 86400 })).setMimeType(ContentService.MimeType.JSON);
-    }
-
-    // 7.4 Cambiar PIN propio de usuario
+    // 7.4 Cambiar PIN propio de usuario (verificando sesión y PIN actual en servidor)
     if (data.action === 'change_own_pin') {
-      var userId = (data.userId || data.user_id || data.id || "").toString().trim();
+      var auth = requireSession_(reqToken, false);
+      if (!auth.ok) return jsonOut_({ result: 'error', error: auth.error, code: 401 });
+      var currentPin = (data.currentPin || "").toString().trim();
       var newPin = (data.newPin || data.pin || "").toString().trim();
-      if (!userId || !newPin) {
-        return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "userId y newPin requeridos" })).setMimeType(ContentService.MimeType.JSON);
+      if (!currentPin || !newPin || !/^\d{4}$/.test(newPin)) {
+        return jsonOut_({ "result": "error", "error": "PIN actual y nuevo PIN de 4 dígitos requeridos" });
       }
       var userSheet = ss.getSheetByName('Usuarios');
       if (userSheet) {
@@ -292,16 +491,24 @@ function doPost(e) {
         for (var i = 1; i < rows.length; i++) {
           var rowId = (rows[i][0] || "").toString().trim();
           var rowName = (rows[i][1] || "").toString().trim();
-          if (rowId === userId || rowName === userId || rowName === data.nombre) {
-            userSheet.getRange(i + 1, 3).setNumberFormat("@").setValue("'" + newPin);
-            return ContentService.createTextOutput(JSON.stringify({ "result": "success", "id": rowId, "updated": true })).setMimeType(ContentService.MimeType.JSON);
+          if (rowId === auth.session.userId || rowName === auth.session.nombre) {
+            var check = verifyPin_(rows[i][2], currentPin);
+            if (!check.valid) {
+              return jsonOut_({ "result": "error", "error": "El PIN actual es incorrecto." });
+            }
+            userSheet.getRange(i + 1, 3).setNumberFormat("@").setValue(hashPin_(newPin));
+            return jsonOut_({ "result": "success", "id": rowId, "updated": true });
           }
         }
       }
-      return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": "Usuario no encontrado" })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "error", "error": "Usuario no encontrado" });
     }
 
-    // 8. Por defecto: Guardar Mantenimiento en la pestaña Mantenimientos
+    // 8. Por defecto: Guardar Mantenimiento en la pestaña Mantenimientos (requiere sesión)
+    var authMaint = requireSession_(reqToken, false);
+    if (!authMaint.ok) {
+      return jsonOut_({ result: 'error', error: authMaint.error, code: 401 });
+    }
     var sheet = ss.getSheetByName('Mantenimientos') || ss.getSheets()[0];
 
     var sheetHeaders = sheet.getRange(1, 1, 1, Math.max(sheet.getLastColumn(), 1)).getValues()[0];
@@ -456,18 +663,19 @@ function doPost(e) {
     };
 
     var row = sheetHeaders.map(function(h) {
-      return dataMap[h] !== undefined ? dataMap[h] : "";
+      var v = dataMap[h] !== undefined ? dataMap[h] : "";
+      return sanitizeCell_(v);
     });
 
     if (targetRowIndex !== -1) {
       sheet.getRange(targetRowIndex, 1, 1, row.length).setValues([row]);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "updatedRow": targetRowIndex })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "success", "updatedRow": targetRowIndex });
     } else {
       sheet.appendRow(row);
-      return ContentService.createTextOutput(JSON.stringify({ "result": "success", "row": sheet.getLastRow() })).setMimeType(ContentService.MimeType.JSON);
+      return jsonOut_({ "result": "success", "row": sheet.getLastRow() });
     }
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ "result": "error", "error": err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut_({ "result": "error", "error": err.toString() });
   } finally {
     lock.releaseLock();
   }
@@ -476,7 +684,42 @@ function doPost(e) {
 function doGet(e) {
   try {
     var action = (e && e.parameter && e.parameter.action) || 'mantenimientos';
+    var token = (e && e.parameter && (e.parameter.token || e.parameter.sessionToken)) || '';
     var ss = SpreadsheetApp.getActiveSpreadsheet();
+
+    if (action === 'verify_session') {
+      var s = getSession_(token);
+      if (!s) return jsonOut_({ valid: false });
+      return jsonOut_({ valid: true, user: { id: s.userId, nombre: s.nombre, rol: s.rol } });
+    }
+
+    // Lista pública segura para selector de login (NUNCA expone PIN ni CredID completo)
+    if (action === 'usuarios') {
+      var sheet = ss.getSheetByName('Usuarios') || ss.insertSheet('Usuarios');
+      initUserSheetIfNeeded(sheet);
+      var rows = sheet.getDataRange().getValues();
+      if (rows.length < 2) return jsonOut_([]);
+      var safeUsers = [];
+      for (var i = 1; i < rows.length; i++) {
+        var r = rows[i];
+        var uName = String(r[1] || '').trim();
+        if (!uName) continue;
+        safeUsers.push({
+          "ID": r[0] || '',
+          "Nombre Usuario": uName,
+          "Rol": r[3] || 'Técnico',
+          "Estado": r[5] || 'Activo',
+          "hasBiometria": String(r[4] || '').trim() !== ''
+        });
+      }
+      return jsonOut_(safeUsers);
+    }
+
+    // Todas las demás consultas requieren sesión válida
+    var auth = requireSession_(token, false);
+    if (!auth.ok) {
+      return jsonOut_({ error: auth.error, code: 401 });
+    }
 
     if (action === 'clientes') {
       var sheet = ss.getSheetByName('Clientes') || ss.insertSheet('Clientes');
@@ -492,18 +735,32 @@ function doGet(e) {
       initEquipmentSheetIfNeeded(sheet);
       return getSheetJson(sheet);
     }
-    if (action === 'usuarios') {
-      var sheet = ss.getSheetByName('Usuarios') || ss.insertSheet('Usuarios');
-      initUserSheetIfNeeded(sheet);
+
+    // Por defecto: mantenimientos (con aislamiento por técnico en el servidor)
+    var sheet = ss.getSheetByName('Mantenimientos') || ss.getSheets()[0];
+    if (isAdminRole_(auth.session.rol)) {
       return getSheetJson(sheet);
     }
-
-    // Por defecto: mantenimientos
-    var sheet = ss.getSheetByName('Mantenimientos') || ss.getSheets()[0];
-    return getSheetJson(sheet);
+    var rowsM = sheet.getDataRange().getValues();
+    if (rowsM.length < 2) return jsonOut_([]);
+    var headersM = rowsM[0];
+    var tecCol = headersM.indexOf('Técnico Responsable');
+    var tecFirmaCol = headersM.indexOf('Nombre Técnico');
+    var filteredData = [];
+    for (var m = 1; m < rowsM.length; m++) {
+      var rM = rowsM[m];
+      var tecVal = (tecCol !== -1 ? rM[tecCol] : '') || (tecFirmaCol !== -1 ? rM[tecFirmaCol] : '');
+      if (!matchName_(tecVal, auth.session.nombre)) continue;
+      var objM = {};
+      for (var c = 0; c < headersM.length; c++) {
+        objM[headersM[c] || ('col_' + c)] = rM[c];
+      }
+      filteredData.push(objM);
+    }
+    return jsonOut_(filteredData);
 
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ error: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    return jsonOut_({ error: err.toString() });
   }
 }
 
